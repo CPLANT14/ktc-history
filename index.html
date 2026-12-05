@@ -78,7 +78,7 @@ a{color:var(--acc)}
 <button id="expjson">Export JSON</button>
 <button id="copy">Copy table (TSV)</button>
 </div>
-<div class="sub">Export IDs: Sleeper, GSIS (NFL), PFF, MFL, ESPN, Yahoo, Sportradar, Pro Football Reference, FantasyPros, KeepTradeCut, NFL.com, Fleaflicker, CBS, Rotowire, plus birthdate. IDs come from the DynastyProcess player ID database (matched on PFF ID first, then name and position). Blank means no match found.</div>
+<div class="sub">Export IDs: Sleeper, GSIS (NFL), PFF, MFL, ESPN, Yahoo, Sportradar, Pro Football Reference, FantasyPros, KeepTradeCut, NFL.com, Fleaflicker, CBS, Rotowire, plus birthdate. IDs are not shown in the table; they are only in the exports (CSV, JSON, Copy TSV). IDs come from the DynastyProcess player ID database (matched on PFF ID first, then name and position). Blank means no match found.</div>
 </details>
 <div class="meta"><span id="count"></span><span>Click a header to sort, shift-click to add a second sort.</span></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
@@ -89,7 +89,7 @@ const LABEL={year:"Year",name:"Player",pos:"Pos",team:"Team",age:"Age",val:"Valu
 const NUM=new Set(["year","age","val","rk","prk"]);
 const CORE=["sleeper_id","gsis_id","pff_id"];
 const EXPORT_NAMES={year:"year",name:"player_name",pos:"position",team:"team",age:"age",val:"ktc_value",rk:"overall_rank",prk:"pos_rank",vt:"value_type"};
-let D,cols,rows,view=[],sort=[["year",-1],["val",-1]],page=0,visible=new Set(["year","name","pos","team","age","val","rk","prk","vt","sleeper_id","gsis_id","pff_id"]);
+let D,cols,rows,view=[],sort=[["year",-1],["val",-1]],page=0,visible=new Set(["year","name","pos","team","age","val","rk","prk","vt"]);
 const $=id=>document.getElementById(id);
 fetch("data.json").then(r=>r.json()).then(d=>{D=d;cols=d.cols;rows=d.rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])));init()});
 function init(){
@@ -97,7 +97,7 @@ function init(){
  for(const s of [$("y1"),$("y2")])for(const y of ys)s.add(new Option(y,y));
  $("y1").value=ys[0];$("y2").value=ys[ys.length-1];
  for(const t of [...new Set(rows.flatMap(r=>(r.team||"").split(",")).filter(Boolean))].sort())$("team").add(new Option(t,t));
- $("colchk").innerHTML=cols.map(c=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]}</label>`).join("");
+ $("colchk").innerHTML=cols.filter(c=>!c.endsWith("_id")).map(c=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]}</label>`).join("");
  $("colchk").onchange=e=>{const c=e.target.dataset.c;e.target.checked?visible.add(c):visible.delete(c);renderHead();render()};
  for(const id of ["q","y1","y2","pos","team","vt","vmin","vmax","amin","amax","rmax","psz"])$(id).addEventListener("input",()=>{page=0;apply()});
  $("reset").onclick=()=>{for(const id of ["q","pos","team","vt","vmin","vmax","amin","amax","rmax"])$(id).value="";$("y1").value=ys[0];$("y2").value=ys[ys.length-1];page=0;apply()};
@@ -139,7 +139,7 @@ function cell(c,r){const v=r[c];
  if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
  return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
 function vis_has(c){return visible.has(c)}
-function order(){const pref=["rk","name","team","val","pos","age","prk","year","vt"];return cols.filter(c=>visible.has(c)).sort((a,b)=>{const i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
+function order(){const pref=["year","name","pos","team","val","rk","prk","age","vt"];return cols.filter(c=>visible.has(c)).sort((a,b)=>{const i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
 function render(){
  const sz=+$("psz").value,vis=order(),slice=view.slice(page*sz,page*sz+sz);
  $("body").innerHTML=slice.map(r=>"<tr>"+vis.map(c=>cell(c,r)).join("")+"</tr>").join("");
@@ -157,7 +157,7 @@ function exportFile(kind){
   out=[ec.map(nm).join(",")].concat(rs.map(r=>ec.map(c=>q(r[c])).join(","))).join("\n");mime="text/csv";ext="csv"}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:mime}));a.download=`ktc_values_${new Date().toISOString().slice(0,10)}.${ext}`;a.click();
 }
-function copyTSV(){const vis=cols.filter(c=>visible.has(c));const t=[vis.map(c=>LABEL[c]).join("\t")].concat(view.map(r=>vis.map(c=>r[c]??"").join("\t"))).join("\n");navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy table (TSV)",1500)})}
+function copyTSV(){const vis=expCols();const t=[vis.map(c=>LABEL[c]).join("\t")].concat(expRows().map(r=>vis.map(c=>r[c]??"").join("\t"))).join("\n");navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy table (TSV)",1500)})}
 </script>
 </body>
 </html>
