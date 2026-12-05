@@ -26,7 +26,10 @@ th{padding:10px 10px;text-align:center;position:sticky;top:0;background:#1c2a38;
 th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
 th.drag{background:#2c4a63;color:#fff}
 th{-webkit-touch-callout:none}
-th.s::after{content:" \25B2";font-size:9px}th.s.d::after{content:" \25BC";font-size:9px}
+th.s::after,th span.s::after{content:" \25B2";font-size:9px}th.s.d::after,th span.s.d::after{content:" \25BC";font-size:9px}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#8b98a5;margin:0 7px;vertical-align:middle}
+th .dot{margin:0 6px;background:#8fb8d6}
+th span{padding:6px 2px}
 td{padding:0 10px;height:50px;text-align:center;background:var(--panel);color:#c9d3dd;box-shadow:0 1px 2px rgba(0,0,0,.45)}
 td:first-child{border-radius:0}
 td.n{text-align:center}
@@ -89,11 +92,11 @@ a{color:var(--acc)}
 <div class="pg"><button id="prev">Prev</button><span id="pginfo"></span><button id="next">Next</button>
 <label style="flex-direction:row;align-items:center;gap:6px;color:var(--mut)">Rows per page<select id="psz"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></label></div>
 <script>
-const LABEL={year:"Year",name:"Player",pos:"Pos",team:"Team",age:"Age",val:"Value",rk:"Rank",prk:"Pos Rank",vt:"Type",sleeper_id:"Sleeper ID",gsis_id:"GSIS ID",pff_id:"PFF ID",mfl_id:"MFL ID",espn_id:"ESPN ID",yahoo_id:"Yahoo ID",sportradar_id:"Sportradar ID",pfr_id:"PFR ID",fantasypros_id:"FantasyPros ID",ktc_id:"KTC ID",nfl_id:"NFL ID",fleaflicker_id:"Fleaflicker ID",cbs_id:"CBS ID",rotowire_id:"Rotowire ID",birthdate:"Birthdate"};
+const LABEL={pa:"Pos / Age",year:"Year",name:"Player",pos:"Pos",team:"Team",age:"Age",val:"Value",rk:"Rank",prk:"Pos Rank",vt:"Type",sleeper_id:"Sleeper ID",gsis_id:"GSIS ID",pff_id:"PFF ID",mfl_id:"MFL ID",espn_id:"ESPN ID",yahoo_id:"Yahoo ID",sportradar_id:"Sportradar ID",pfr_id:"PFR ID",fantasypros_id:"FantasyPros ID",ktc_id:"KTC ID",nfl_id:"NFL ID",fleaflicker_id:"Fleaflicker ID",cbs_id:"CBS ID",rotowire_id:"Rotowire ID",birthdate:"Birthdate"};
 const NUM=new Set(["year","age","val","rk","prk"]);
 const CORE=["sleeper_id","gsis_id","pff_id"];
 const EXPORT_NAMES={year:"year",name:"player_name",pos:"position",team:"team",age:"age",val:"ktc_value",rk:"overall_rank",prk:"pos_rank",vt:"value_type"};
-let D,cols,rows,view=[],sort=[["year",-1],["val",-1]],page=0,visible=new Set(["year","name","pos","team","age","val","rk","prk","vt"]);
+let D,cols,rows,view=[],sort=[["year",-1],["val",-1]],page=0,visible=new Set(["year","name","team","val","rk","pa","vt"]);
 const $=id=>document.getElementById(id);
 fetch("data.json").then(r=>r.json()).then(d=>{D=d;cols=d.cols;rows=d.rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])));init()});
 function init(){
@@ -128,8 +131,12 @@ function doSort(){
   const r=NUM.has(c)?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});if(r)return r*d}return 0});
 }
 function renderHead(){
- $("head").innerHTML=order().map(c=>{const s=sort.find(s=>s[0]===c);return `<th data-c="${c}" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]}</th>`}).join("");
- for(const th of $("head").children)th.onclick=e=>{if(suppressClick)return;const c=th.dataset.c,i=sort.findIndex(s=>s[0]===c);
+ $("head").innerHTML=order().map(c=>{const s=sort.find(s=>s[0]===c);if(c==="pa"){const part=(k,t)=>{const x=sort.find(x=>x[0]===k);return `<span data-s="${k}" class="${x?"s"+(x[1]<0?" d":""):""}">${t}</span>`};
+   return `<th data-c="pa">${part("prk","Pos")}<b class="dot"></b>${part("age","Age")}</th>`}
+  return `<th data-c="${c}" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]}</th>`}).join("");
+ for(const th of $("head").children)th.onclick=e=>{if(suppressClick)return;
+  // In the combined Pos / Age header, tapping "Pos" sorts by pos rank and tapping "Age" sorts by age
+  const part=e.target.closest("[data-s]"),c=part?part.dataset.s:(th.dataset.c==="pa"?"prk":th.dataset.c),i=sort.findIndex(s=>s[0]===c);
   if(e.shiftKey){if(i>=0)sort[i][1]*=-1;else sort.push([c,NUM.has(c)&&c!=="rk"&&c!=="prk"&&c!=="year"?-1:1])}
   else{const d=i===0?-sort[0][1]:(NUM.has(c)&&c!=="rk"&&c!=="prk"?-1:1);sort=[[c,d]]}
   renderHead();doSort();page=0;render()};
@@ -141,13 +148,16 @@ function cell(c,r){const v=r[c];
  if(c==="rk")return `<td class="rk">${v}</td>`;
  if(c==="name")return `<td class="nm"><a>${esc(v)}</a>${vis_has("team")?"":(r.team?`<i>${esc(r.team)}</i>`:"")}</td>`;
  if(c==="val")return `<td class="n val">${v.toLocaleString()}</td>`;
- if(c==="prk")return `<td class="n">${esc(r.pos||"")}${v}</td>`;
- if(c==="age")return `<td class="n">${v} y.o.</td>`;
+ if(c==="pa")return paCell(r);
  if(c==="team")return `<td class="dim"><i>${esc(v)}</i></td>`;
  if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
  return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
+// Combined Pos / Age column, like KTC: "RB1 . 24.7 y.o." (table only; export keeps pos, pos_rank and age as separate columns)
+function paCell(r){
+ const p=r.pos?esc(r.pos)+(r.prk??""):"",a=r.age!==null&&r.age!==undefined?r.age+" y.o.":"";
+ return `<td class="n pa">${p}${p&&a?'<b class="dot"></b>':""}${a}</td>`}
 function vis_has(c){return visible.has(c)}
-const DEFAULT_ORDER=["rk","name","pos","team","val","prk","age","year","vt","birthdate"];
+const DEFAULT_ORDER=["rk","name","team","val","pa","year","vt","birthdate"];
 let colOrder=loadOrder();
 function loadOrder(){
  try{const s=JSON.parse(localStorage.getItem("ktc-col-order"));
