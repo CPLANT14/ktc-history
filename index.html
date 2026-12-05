@@ -45,6 +45,7 @@ tr:hover td.rk{background:#5cbdf2}
 details{padding:0 20px 6px}
 details summary{cursor:pointer;color:var(--mut);font-size:12px}
 .chk{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0}
+.chk label button{padding:0 6px;font-size:12px}
 .chk label{flex-direction:row;align-items:center;gap:4px;color:var(--txt);font-size:12px}
 a{color:var(--acc)}
 </style>
@@ -70,6 +71,7 @@ a{color:var(--acc)}
 </div>
 <details>
 <summary>Columns and export options</summary>
+<div class="sub">Move columns with the arrows, or drag a column header on desktop. The order is saved in this browser.</div>
 <div class="chk" id="colchk"></div>
 <div class="chk">
 <label>Export rows<select id="expscope"><option value="filtered">Current filter (all pages)</option><option value="all">Everything</option></select></label>
@@ -97,7 +99,10 @@ function init(){
  for(const s of [$("y1"),$("y2")])for(const y of ys)s.add(new Option(y,y));
  $("y1").value=ys[0];$("y2").value=ys[ys.length-1];
  for(const t of [...new Set(rows.flatMap(r=>(r.team||"").split(",")).filter(Boolean))].sort())$("team").add(new Option(t,t));
- $("colchk").innerHTML=cols.filter(c=>!c.endsWith("_id")).map(c=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]}</label>`).join("");
+ renderColList();
+ $("colchk").onclick=e=>{
+  if(e.target.id==="resetorder"){colOrder=DEFAULT_ORDER.slice();saveOrder();renderColList();renderHead();render()}
+  else if(e.target.dataset.to!==undefined)moveCol(e.target.dataset.c,+e.target.dataset.to)};
  $("colchk").onchange=e=>{const c=e.target.dataset.c;e.target.checked?visible.add(c):visible.delete(c);renderHead();render()};
  for(const id of ["q","y1","y2","pos","team","vt","vmin","vmax","amin","amax","rmax","psz"])$(id).addEventListener("input",()=>{page=0;apply()});
  $("reset").onclick=()=>{for(const id of ["q","pos","team","vt","vmin","vmax","amin","amax","rmax"])$(id).value="";$("y1").value=ys[0];$("y2").value=ys[ys.length-1];page=0;apply()};
@@ -126,6 +131,7 @@ function renderHead(){
   if(e.shiftKey){if(i>=0)sort[i][1]*=-1;else sort.push([c,NUM.has(c)&&c!=="rk"&&c!=="prk"&&c!=="year"?-1:1])}
   else{const d=i===0?-sort[0][1]:(NUM.has(c)&&c!=="rk"&&c!=="prk"?-1:1);sort=[[c,d]]}
   renderHead();doSort();page=0;render()};
+ enableHeaderDrag();
 }
 function cell(c,r){const v=r[c];
  if(c==="vt")return `<td><span class="tag ${v}">${v}</span></td>`;
@@ -139,7 +145,31 @@ function cell(c,r){const v=r[c];
  if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
  return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
 function vis_has(c){return visible.has(c)}
-function order(){const pref=["rk","name","pos","team","val","prk","age","year","vt"];return cols.filter(c=>visible.has(c)).sort((a,b)=>{const i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
+const DEFAULT_ORDER=["rk","name","pos","team","val","prk","age","year","vt","birthdate"];
+let colOrder=loadOrder();
+function loadOrder(){
+ try{const s=JSON.parse(localStorage.getItem("ktc-col-order"));
+  if(Array.isArray(s)&&DEFAULT_ORDER.every(c=>s.includes(c)))return s.filter(c=>DEFAULT_ORDER.includes(c))}catch(e){}
+ return DEFAULT_ORDER.slice();
+}
+function saveOrder(){try{localStorage.setItem("ktc-col-order",JSON.stringify(colOrder))}catch(e){}}
+function moveCol(c,to){
+ const from=colOrder.indexOf(c);if(from<0||to<0||to>=colOrder.length||from===to)return;
+ colOrder.splice(to,0,colOrder.splice(from,1)[0]);saveOrder();renderColList();renderHead();render();
+}
+function renderColList(){
+ $("colchk").innerHTML=colOrder.map((c,i)=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]} <button type="button" data-c="${c}" data-to="${i-1}" ${i===0?"disabled":""}>&larr;</button><button type="button" data-c="${c}" data-to="${i+1}" ${i===colOrder.length-1?"disabled":""}>&rarr;</button></label>`).join("")+`<button type="button" id="resetorder">Reset order</button>`;
+}
+let dragCol=null;
+function enableHeaderDrag(){
+ for(const th of $("head").children){
+  th.draggable=true;
+  th.ondragstart=()=>{dragCol=th.dataset.c};
+  th.ondragover=e=>e.preventDefault();
+  th.ondrop=e=>{e.preventDefault();if(dragCol)moveCol(dragCol,colOrder.indexOf(th.dataset.c));dragCol=null};
+ }
+}
+function order(){return colOrder.filter(c=>visible.has(c))}
 function render(){
  const sz=+$("psz").value,vis=order(),slice=view.slice(page*sz,page*sz+sz);
  $("body").innerHTML=slice.map(r=>"<tr>"+vis.map(c=>cell(c,r)).join("")+"</tr>").join("");
