@@ -144,11 +144,11 @@ function renderHead(){
 }
 function cell(c,r){const v=r[c];
  if(c==="vt")return `<td><span class="tag ${v}">${v}</span></td>`;
+ if(c==="pa")return paCell(r);
  if(v===null||v===undefined)return `<td class="${NUM.has(c)?"n":""}"></td>`;
  if(c==="rk")return `<td class="rk">${v}</td>`;
  if(c==="name")return `<td class="nm"><a>${esc(v)}</a>${r.team?`<i>${esc(r.team)}</i>`:""}</td>`;
  if(c==="val")return `<td class="n val">${v.toLocaleString()}</td>`;
- if(c==="pa")return paCell(r);
  if(c==="team")return `<td class="dim"><i>${esc(v)}</i></td>`;
  if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
  return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
