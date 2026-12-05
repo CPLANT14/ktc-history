@@ -139,7 +139,7 @@ function cell(c,r){const v=r[c];
  if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
  return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
 function vis_has(c){return visible.has(c)}
-function order(){const pref=["year","name","pos","team","val","rk","prk","age","vt"];return cols.filter(c=>visible.has(c)).sort((a,b)=>{const i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
+function order(){const pref=["rk","name","pos","team","val","prk","age","year","vt"];return cols.filter(c=>visible.has(c)).sort((a,b)=>{const i=pref.indexOf(a),j=pref.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
 function render(){
  const sz=+$("psz").value,vis=order(),slice=view.slice(page*sz,page*sz+sz);
  $("body").innerHTML=slice.map(r=>"<tr>"+vis.map(c=>cell(c,r)).join("")+"</tr>").join("");
