@@ -24,6 +24,8 @@ button:hover{filter:brightness(1.15)}
 table{border-collapse:separate;border-spacing:0 6px;width:100%;white-space:nowrap}
 th{padding:10px 10px;text-align:center;position:sticky;top:0;background:#1c2a38;color:#8fb8d6;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;user-select:none;z-index:2;border-radius:0}
 th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+th.drag{background:#2c4a63;color:#fff}
+th{-webkit-touch-callout:none}
 th.s::after{content:" \25B2";font-size:9px}th.s.d::after{content:" \25BC";font-size:9px}
 td{padding:0 10px;height:50px;text-align:center;background:var(--panel);color:#c9d3dd;box-shadow:0 1px 2px rgba(0,0,0,.45)}
 td:first-child{border-radius:0}
@@ -71,7 +73,7 @@ a{color:var(--acc)}
 </div>
 <details>
 <summary>Columns and export options</summary>
-<div class="sub">Move columns with the arrows, or drag a column header on desktop. The order is saved in this browser.</div>
+<div class="sub">Move columns with the arrows, or press and hold a column header, then drag it onto another header (works on touch). The order is saved in this browser.</div>
 <div class="chk" id="colchk"></div>
 <div class="chk">
 <label>Export rows<select id="expscope"><option value="filtered">Current filter (all pages)</option><option value="all">Everything</option></select></label>
@@ -127,7 +129,7 @@ function doSort(){
 }
 function renderHead(){
  $("head").innerHTML=order().map(c=>{const s=sort.find(s=>s[0]===c);return `<th data-c="${c}" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]}</th>`}).join("");
- for(const th of $("head").children)th.onclick=e=>{const c=th.dataset.c,i=sort.findIndex(s=>s[0]===c);
+ for(const th of $("head").children)th.onclick=e=>{if(suppressClick)return;const c=th.dataset.c,i=sort.findIndex(s=>s[0]===c);
   if(e.shiftKey){if(i>=0)sort[i][1]*=-1;else sort.push([c,NUM.has(c)&&c!=="rk"&&c!=="prk"&&c!=="year"?-1:1])}
   else{const d=i===0?-sort[0][1]:(NUM.has(c)&&c!=="rk"&&c!=="prk"?-1:1);sort=[[c,d]]}
   renderHead();doSort();page=0;render()};
@@ -160,13 +162,26 @@ function moveCol(c,to){
 function renderColList(){
  $("colchk").innerHTML=colOrder.map((c,i)=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]} <button type="button" data-c="${c}" data-to="${i-1}" ${i===0?"disabled":""}>&larr;</button><button type="button" data-c="${c}" data-to="${i+1}" ${i===colOrder.length-1?"disabled":""}>&rarr;</button></label>`).join("")+`<button type="button" id="resetorder">Reset order</button>`;
 }
-let dragCol=null;
+let suppressClick=false;
+// Touch and mouse drag: press and hold a header for 0.35s, then drag it onto another header and let go.
 function enableHeaderDrag(){
  for(const th of $("head").children){
-  th.draggable=true;
-  th.ondragstart=()=>{dragCol=th.dataset.c};
-  th.ondragover=e=>e.preventDefault();
-  th.ondrop=e=>{e.preventDefault();if(dragCol)moveCol(dragCol,colOrder.indexOf(th.dataset.c));dragCol=null};
+  th.onpointerdown=()=>{
+   const c=th.dataset.c;let active=false;
+   const timer=setTimeout(()=>{active=true;th.classList.add("drag")},350);
+   const block=ev=>{if(active)ev.preventDefault()};
+   const stop=ev=>{
+    clearTimeout(timer);
+    document.removeEventListener("pointerup",stop);document.removeEventListener("pointercancel",stop);document.removeEventListener("touchmove",block);
+    th.classList.remove("drag");
+    if(!active)return;
+    suppressClick=true;setTimeout(()=>{suppressClick=false},80);
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),target=el&&el.closest("#head th");
+    if(target&&target.dataset.c!==c)moveCol(c,colOrder.indexOf(target.dataset.c));
+   };
+   document.addEventListener("pointerup",stop);document.addEventListener("pointercancel",stop);
+   document.addEventListener("touchmove",block,{passive:false});
+  };
  }
 }
 function order(){return colOrder.filter(c=>visible.has(c))}
