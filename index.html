@@ -59,7 +59,7 @@ a{color:var(--acc)}
 <header>
 <h1>Historical KeepTradeCut (KTC) Values by Year</h1>
 <div class="sub">One row per player-season, 2014 to 2026. Values are on KTC's 0 to 9,999 dynasty scale (Sept 1 convention). <b>Actual</b> rows are real KeepTradeCut values (2020 onward, where KTC listed the player; 2026 is the pre-season snapshot of Aug 31 / Sept 1, 2026). The <b>modeled</b> rows are estimates using DLF August ADP position rank.</div>
-<div class="sub"><b>Current Value</b> is the part of a player's KTC value that comes from the current season, and <b>Future Value</b> is the rest (KTC value minus Current Value). <b>Current %</b> is Current Value as a share of KTC value. Within each season, players are sorted by preseason redraft ADP and dealt the season's current-value totals from the original model (age, position, KTC value and last season's production, 0.80 discount per future year) in that order, best pick first, so the Current Value order matches redraft ADP. Current Value is capped at KTC value, so Future Value is never negative. Players without redraft ADP (deep bench, and all pre-2020 rows) keep the original model's split. Blank where the model has no inputs (no KTC value, or neither redraft ADP nor model inputs).</div>
+<div class="sub"><b>Current Value</b> is the part of a player's KTC value that comes from the current season, and <b>Future Value</b> is the rest (KTC value minus Current Value). <b>Current %</b> is Current Value as a share of KTC value. Within each season, players are sorted by preseason redraft ADP and dealt the season's current-value totals from the original model (age, position, KTC value and last season's production, 0.80 discount per future year) in that order, best pick first, so the Current Value order matches redraft ADP. Current Value is capped at KTC value, so Future Value is never negative. Pre-2020 seasons use the same deal with archived PPR redraft ADP from FantasyFootballCalculator (1QB, since superflex ADP did not exist then). Players without redraft ADP (deep bench) keep the original model's split. Blank where the model has no inputs (no KTC value, or neither redraft ADP nor model inputs).</div>
 </header>
 <div class="bar">
 <label>Search player<input id="q" type="search" placeholder="name..."></label>
@@ -219,4 +219,3 @@ function copyTSV(){const vis=expCols();const t=[vis.map(c=>LABEL[c]).join("\t")]
 </script>
 </body>
 </html>
-
