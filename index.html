@@ -128,7 +128,7 @@ a{color:var(--acc)}
 <div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, taken at the start of each season. 2020 to 2026 values are real KTC. 2014 to 2019 values are modeled estimates. See Actual and Modeled below.</div>
 <div class="term"><b>Actual</b> rows are real KeepTradeCut values: 2020 to 2025 from KTC's history (the value around Sept 9), and 2026 from the pre-season pull on Aug 31 / Sept 1. A value of 0 means KTC gave that player no value that year.</div>
 <div class="term"><b>Modeled</b> rows are estimates, used for 2014 to 2019. Each one comes from where the player ranked at his position in the August dynasty ranking from DLF (Dynasty League Football).</div>
-<div class="term"><b>Two different rankings are used.</b> The <b>dynasty</b> ranking (DLF) is only used for the Modeled KTC values above. The <b>redraft</b> ranking (described below) is only used to set Current Value.</div>
+<div class="term"><b>Two different rankings are used.</b> The <b>dynasty</b> ranking (DLF) is only used for the Modeled KTC values above. The <b>pre-season redraft</b> ranking (described below) is only used to set Current Value.</div>
 <div class="term"><b>Current Value</b>: the part of his KTC value that comes from this season. <b>Future Value</b>: the rest (KTC value minus Current Value). <b>Current %</b>: Current Value as a share of KTC value.</div>
 <div class="term"><b>Team</b>: the team he was on going into the season (week 1 roster).</div>
 <div class="term"><b class="dg">&dagger;</b> next to a Current Value means the player could not be fitted into the redraft order (an outlier the fix could not place), so he keeps his starting value.</div>
@@ -138,7 +138,7 @@ a{color:var(--acc)}
 <p>Within each position and season, players' current values are ordered by redraft position rank (best first). Current Value starts with a model of share of KTC value in the current season, then gets adjusted so the order follows the pre-season redraft ranking.</p>
 <div class="flow">
 <div class="fb g"><b>1. Pick a starting share</b>How much of his KTC value is about this season, based on age, position and redraft rank.</div><div class="ar">&darr;</div>
-<div class="fb b"><b>2. Check the order</b>Does anyone have a lower Current Value than the player ranked right behind him in the redraft ranking?</div><div class="ar">&darr;</div>
+<div class="fb b"><b>2. Check the order</b>Does anyone have a lower Current Value than the player ranked right behind him in the pre-season redraft ranking?</div><div class="ar">&darr;</div>
 <div class="fb b"><b>3. Fix the order</b>Move values the smallest amount needed. Never above his own KTC value.</div><div class="ar">&darr;</div>
 <div class="fb y"><b>4. Outliers are handled</b></div>
 </div>
@@ -156,13 +156,13 @@ a{color:var(--acc)}
 
 <h2>Fixing the order, in more detail</h2>
 <div class="flow">
-<div class="fb q"><b>Does any player have a lower value than the player ranked right behind him in the redraft ranking?</b></div>
+<div class="fb q"><b>Does any player have a lower value than the player ranked right behind him in the pre-season redraft ranking?</b></div>
 <div class="two" style="margin-top:6px">
 <div><div class="lbl">No</div><div class="fb g" style="width:100%">Leave the values as they are.</div></div>
 <div><div class="lbl">Yes</div><div class="fb b" style="width:100%">Move values the smallest amount so the order is right. Nobody goes above his own KTC value.</div></div>
 </div>
 <div class="ar">&darr;</div>
-<div class="fb q"><b>Is a player's KTC value under half of the best KTC value among the next 15 players ranked behind him in the redraft ranking?</b></div>
+<div class="fb q"><b>Is a player's KTC value under half of the best KTC value among the next 15 players ranked behind him in the pre-season redraft ranking?</b></div>
 <div class="two" style="margin-top:6px">
 <div><div class="lbl">No</div><div class="fb g" style="width:100%">He is fixed with everyone else.</div></div>
 <div><div class="lbl">Yes</div><div class="fb y" style="width:100%">Set him aside. Fix everyone else first, then put him back in his ranked spot between his neighbors.</div></div>
@@ -175,6 +175,12 @@ a{color:var(--acc)}
 </div>
 <div class="ar">&darr;</div>
 <div class="fb g"><b>Last step</b>If two players have the same value, the better-ranked one gets one point more. All values are whole numbers.</div>
+</div>
+
+<h2>Example of &dagger;</h2>
+<p>A <b class="dg">&dagger;</b> means the Current Value is just the model's estimate, based on redraft position rank, age and position, because the order check could not place him.</p>
+<div class="terms">
+<div class="term"><b>2020 WR Julian Edelman</b>: Current Value 1,773 <b class="dg">&dagger;</b><br>The redraft ranking puts him one spot ahead of Marquise Brown, so his Current Value should be higher than Brown's. But Edelman's whole KTC value is 2,086 and Brown's is 5,475. He cannot be placed above Brown without going over his own KTC value. So the check leaves him at the model's estimate, 1,773.</div>
 </div>
 
 <p style="color:var(--mut);font-size:12px">Values are on KTC's 0 to 9,999 scale. Current Value is blank when a player has no KTC value, and for 149 low-value players (KTC 1,369 or less) who have a KTC value but no redraft rank to place them.</p>
