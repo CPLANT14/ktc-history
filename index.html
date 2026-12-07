@@ -125,9 +125,9 @@ a{color:var(--acc)}
 
 <h2>What the columns mean</h2>
 <div class="terms">
-<div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, taken at the start of each season.</div>
+<div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, taken at the start of each season. 2020 to 2026 values are real KTC. 2014 to 2019 values are modeled estimates. See Actual and Modeled below.</div>
 <div class="term"><b>Actual</b> rows are real KeepTradeCut values: 2020 to 2025 from KTC's history (the value around Sept 9), and 2026 from the pre-season pull on Aug 31 / Sept 1. A value of 0 means KTC gave that player no value that year.</div>
-<div class="term"><b>Modeled</b> rows are estimates, used for 2014 to 2019 (plus one 2020 row, Kyle Rudolph). Each one comes from where the player ranked at his position in the August dynasty ranking from DLF (Dynasty League Football).</div>
+<div class="term"><b>Modeled</b> rows are estimates, used for 2014 to 2019. Each one comes from where the player ranked at his position in the August dynasty ranking from DLF (Dynasty League Football).</div>
 <div class="term"><b>Two different rankings are used.</b> The <b>dynasty</b> ranking (DLF) is only used for the Modeled KTC values above. The <b>redraft</b> ranking (described below) is only used to set Current Value.</div>
 <div class="term"><b>Current Value</b>: the part of his KTC value that comes from this season. <b>Future Value</b>: the rest (KTC value minus Current Value). <b>Current %</b>: Current Value as a share of KTC value.</div>
 <div class="term"><b>Team</b>: the team he was on going into the season (week 1 roster).</div>
@@ -138,17 +138,17 @@ a{color:var(--acc)}
 <p>Within each position and season, players are lined up by redraft rank (best first). Current Value starts as a share of KTC value, then gets adjusted so the order follows the redraft ranking.</p>
 <div class="flow">
 <div class="fb g"><b>1. Pick a starting share</b>How much of his KTC value is about this season, based on age, position and redraft rank.</div><div class="ar">&darr;</div>
-<div class="fb b"><b>2. Check the order</b>Is anyone worth less than the player ranked right behind him in the redraft ranking?</div><div class="ar">&darr;</div>
+<div class="fb b"><b>2. Check the order</b>Does anyone have a lower Current Value than the player ranked right behind him in the redraft ranking?</div><div class="ar">&darr;</div>
 <div class="fb b"><b>3. Fix the order</b>Move values the smallest amount needed. Never above his own KTC value.</div><div class="ar">&darr;</div>
 <div class="fb y"><b>4. Outliers are handled</b></div>
 </div>
 
 <h2>Step 1: the starting share</h2>
 <div class="flow">
-<div class="fb"><b>Age + position + redraft rank</b>Looks at how players like him have scored in the past (2014 to 2023).</div><div class="ar">&darr;</div>
-<div class="fb"><b>Points this year, next year, the year after</b>Points above a replacement-level starter.</div><div class="ar">&darr;</div>
-<div class="fb"><b>Count each year less</b>This year 100%, next year 80%, the year after 64%.</div><div class="ar">&darr;</div>
-<div class="fb g"><b>Share = this year's slice of the total</b>Never below 30% or above 85%.<small>Starting value = share &times; KTC value</small></div>
+<div class="fb"><b>Age + position + redraft rank</b>Looks at how many points players like him actually scored (2014 to 2023).</div><div class="ar">&darr;</div>
+<div class="fb"><b>Points in three seasons</b>Points above a replacement-level starter, for this season, next season and the season after.</div><div class="ar">&darr;</div>
+<div class="fb"><b>20% yearly time discount</b>Each later season's points count 20% less than the season before it.</div><div class="ar">&darr;</div>
+<div class="fb g"><b>Share = this season's part of the total</b>This season's points divided by the three seasons added together (after the discount). Kept between 30% and 85%.<small>Starting value = share &times; KTC value</small></div>
 </div>
 <p><b>Where the redraft rank comes from.</b> It is a redraft ranking, not a dynasty one (DLF is not used here).</p>
 <p><b>2020 to 2026:</b> Sleeper superflex redraft ADP for 63% of players (1,874 of 2,978). Where Sleeper has no number, FantasyPros expert rankings are used (16%, 481 players; for 2020 that list is for 1QB leagues, so those 21 are rougher). The other 21% (623 players) get an estimated rank from their KTC rank at their position and their age.</p>
@@ -156,7 +156,7 @@ a{color:var(--acc)}
 
 <h2>Fixing the order, in more detail</h2>
 <div class="flow">
-<div class="fb q"><b>Is any player worth less than the one ranked right behind him in the redraft ranking?</b></div>
+<div class="fb q"><b>Does any player have a lower value than the player ranked right behind him in the redraft ranking?</b></div>
 <div class="two" style="margin-top:6px">
 <div><div class="lbl">No</div><div class="fb g" style="width:100%">Leave the values as they are.</div></div>
 <div><div class="lbl">Yes</div><div class="fb b" style="width:100%">Move values the smallest amount so the order is right. Nobody goes above his own KTC value.</div></div>
