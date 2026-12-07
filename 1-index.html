@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historical KTC Values</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--txt:#e6edf3;--mut:#8b98a5;--acc:#4db3ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:16px 20px 8px}
+h1{margin:0 0 4px;font-size:20px}
+.sub{color:var(--mut);font-size:12px;max-width:900px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:10px 20px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bar label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:3px}
+input,select,button{background:#0f1419;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+input[type=number]{width:80px}
+input[type=search]{width:190px}
+button{cursor:pointer}
+button.p{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+button:hover{filter:brightness(1.15)}
+.meta{padding:8px 20px;color:var(--mut);font-size:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.wrap{overflow:auto;max-height:calc(100vh - 210px);margin:0 12px;padding:0 0 8px}
+table{border-collapse:separate;border-spacing:0 6px;width:100%;white-space:nowrap}
+th{padding:10px 10px;text-align:center;position:sticky;top:0;background:#1c2a38;color:#8fb8d6;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;user-select:none;z-index:2;border-radius:0}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+th.drag{background:#2c4a63;color:#fff}
+th{-webkit-touch-callout:none}
+th.s::after,th span.s::after{content:" \25B2";font-size:9px}th.s.d::after,th span.s.d::after{content:" \25BC";font-size:9px}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#8b98a5;margin:0 7px;vertical-align:middle}
+th .dot{margin:0 6px;background:#8fb8d6}
+th span{padding:6px 2px}
+td{padding:0 10px;height:50px;text-align:center;background:var(--panel);color:#c9d3dd;box-shadow:0 1px 2px rgba(0,0,0,.45)}
+td:first-child{border-radius:0}
+td.n{text-align:center}
+td.rk{background:#4db3ea;color:#fff;font-weight:700;font-size:20px;width:64px;min-width:64px;padding:0;border-radius:0 0 0 0}
+td.nm{text-align:left;min-width:170px}
+td.nm a{color:#e6edf3;font-weight:600;font-size:15px;text-decoration:underline;text-decoration-color:#6b7b8c;text-underline-offset:2px}
+td.nm i{color:var(--mut);font-size:12px;margin-left:6px}
+td.val{color:#4db3ea;font-weight:700;font-size:16px}
+td.yr{color:var(--mut)}
+td.yr span{display:inline-block;min-width:48px;text-align:center;padding:2px 8px;border-radius:10px;font-weight:700}
+td.dim{color:var(--mut);font-size:12px}
+tr:hover td{background:#1e2834}
+tr:hover td.rk{background:#5cbdf2}
+.tag{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--line)}
+.tag.actual{color:#6fdc8c}.tag.modeled{color:#f0b35a}.tag.unlisted{color:#8b98a5}
+@media(max-width:600px){td{height:46px;padding:0 7px}td.rk{width:48px;min-width:48px;font-size:17px}td.nm{min-width:140px}.wrap{margin:0 6px}}
+.pg{display:flex;gap:8px;align-items:center;padding:10px 20px}
+details{padding:0 20px 6px}
+details summary{cursor:pointer;color:var(--mut);font-size:12px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 0}
+.chk label button{padding:0 6px;font-size:12px}
+.chk label{flex-direction:row;align-items:center;gap:4px;color:var(--txt);font-size:12px}
+a{color:var(--acc)}
+
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{background:transparent;border:1px solid var(--line);color:var(--mut);padding:7px 16px;border-radius:8px;font-size:14px;font-weight:600}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#04111f}
+#view-method{display:none;padding:6px 20px 40px;max-width:760px;margin:0 auto}
+#view-method h2{font-size:18px;margin:26px 0 6px}
+#view-method p{color:#c9d3dd;margin:6px 0;font-size:14px;line-height:1.5}
+#view-method .lead{font-size:15px;color:var(--txt)}
+.terms{display:grid;gap:8px;margin:10px 0}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:#c9d3dd;line-height:1.45}
+.term b{color:var(--txt)}
+.term .dg{color:#f0b35a;font-weight:700}
+.flow{display:flex;flex-direction:column;align-items:center;margin:12px 0}
+.fb{width:100%;border-radius:12px;border:2px solid #2a3441;padding:11px 14px;background:var(--panel);font-size:14px;line-height:1.45;color:#c9d3dd}
+.fb b{display:block;color:var(--txt);font-size:15px;margin-bottom:3px}
+.fb small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+.fb.g{background:#17301f;border-color:#3b7a4f}
+.fb.b{background:#14283a;border-color:#2f6c99}
+.fb.y{background:#3a3012;border-color:#a8842a}
+.fb.q{background:#2a2038;border-color:#7a5aa8}
+.ar{height:26px;display:flex;align-items:center;justify-content:center;color:#8fb8d6;font-size:20px;line-height:1}
+.ar span{font-size:12px;color:var(--mut);margin-left:8px}
+.two{display:flex;gap:10px;width:100%}
+.two>div{flex:1;display:flex;flex-direction:column;align-items:center}
+.lbl{font-size:12px;font-weight:700;color:#8fb8d6;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:600px){#view-method{padding:6px 12px 40px}.two{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>Historical KeepTradeCut (KTC) Values by Year</h1>
+<nav class="tabs" role="tablist"><button id="tab-values" class="tab on" role="tab" type="button">Values</button><button id="tab-method" class="tab" role="tab" type="button">Methodology</button></nav>
+</header>
+<div id="view-values">
+<div class="bar">
+<label>Search player<input id="q" type="search" placeholder="name..."></label>
+<label>Year from<select id="y1"></select></label>
+<label>Year to<select id="y2"></select></label>
+<label>Position<select id="pos"><option value="">All</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select></label>
+<label>Team<select id="team"><option value="">All</option></select></label>
+<label>Value type<select id="vt"><option value="">All</option><option value="actual">Actual KTC</option><option value="modeled">Modeled</option><option value="unlisted">No KTC listing (0)</option></select></label>
+<label>Min value<input id="vmin" type="number" min="0" max="9999"></label>
+<label>Max value<input id="vmax" type="number" min="0" max="9999"></label>
+<label>Min age<input id="amin" type="number" step="0.5"></label>
+<label>Max age<input id="amax" type="number" step="0.5"></label>
+<label>Max pos rank<input id="rmax" type="number" min="1"></label>
+<label title="Visual filter only - does not change the table data or exports" style="flex-direction:row;align-items:center;gap:4px;color:var(--txt);font-size:12px"><input id="outr" type="checkbox" style="width:auto">Moved 15+ pts from starting share (575)</label>
+<label>&nbsp;<button id="reset">Reset</button></label>
+</div>
+<details>
+<summary>Columns and export options</summary>
+<div class="sub">Move columns with the arrows, or press and hold a column header, then drag it onto another header (works on touch). The order is saved in this browser.</div>
+<div class="chk" id="colchk"></div>
+<div class="chk">
+<label>Export rows<select id="expscope"><option value="filtered">Current filter (all pages)</option><option value="all">Everything</option></select></label>
+<label>IDs in export<select id="expids"><option value="all">All ID systems</option><option value="core">Sleeper, GSIS, PFF only</option><option value="none">No IDs</option></select></label>
+<button class="p" id="expcsv">Export CSV</button>
+<button id="expjson">Export JSON</button>
+<button id="copy">Copy table (TSV)</button>
+</div>
+<div class="sub">Export IDs: Sleeper, GSIS (NFL), PFF, MFL, ESPN, Yahoo, Sportradar, Pro Football Reference, FantasyPros, KeepTradeCut, NFL.com, Fleaflicker, CBS, Rotowire, plus birthdate. IDs are not shown in the table; they are only in the exports (CSV, JSON, Copy TSV). IDs come from the DynastyProcess player ID database (matched on PFF ID first, then name and position). Blank means no match found.</div>
+</details>
+<div class="meta"><span id="count"></span><span>Click a header to sort, shift-click to add a second sort.</span></div>
+<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div class="pg"><button id="prev">Prev</button><span id="pginfo"></span><button id="next">Next</button>
+<label style="flex-direction:row;align-items:center;gap:6px;color:var(--mut)">Rows per page<select id="psz"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></label></div>
+</div>
+<div id="view-method">
+<p class="lead">Every player-season gets a <b>Current Value</b>: the part of his KTC value that comes from the current season. This page shows how it is made, step by step.</p>
+
+<h2>What the columns mean</h2>
+<div class="terms">
+<div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, taken at the start of each season.</div>
+<div class="term"><b>Actual</b> rows are real KeepTradeCut values: 2020 to 2025 from KTC's history (the value around Sept 9), and 2026 from the pre-season pull on Aug 31 / Sept 1. A value of 0 means KTC gave that player no value that year.</div>
+<div class="term"><b>Modeled</b> rows are estimates, used for 2014 to 2019 (plus one 2020 row, Kyle Rudolph). Each one comes from where the player ranked at his position in the August dynasty ranking from DLF (Dynasty League Football).</div>
+<div class="term"><b>Two different rankings are used.</b> The <b>dynasty</b> ranking (DLF) is only used for the Modeled KTC values above. The <b>redraft</b> ranking (described below) is only used to set Current Value.</div>
+<div class="term"><b>Current Value</b>: the part of his KTC value that comes from this season. <b>Future Value</b>: the rest (KTC value minus Current Value). <b>Current %</b>: Current Value as a share of KTC value.</div>
+<div class="term"><b>Team</b>: the team he was on going into the season (week 1 roster).</div>
+<div class="term"><b class="dg">&dagger;</b> next to a Current Value means the player could not be fitted into the redraft order (an outlier the fix could not place), so he keeps his starting value.</div>
+</div>
+
+<h2>The big picture</h2>
+<p>Within each position and season, players are lined up by redraft rank (best first). Current Value starts as a share of KTC value, then gets adjusted so the order follows the redraft ranking.</p>
+<div class="flow">
+<div class="fb g"><b>1. Pick a starting share</b>How much of his KTC value is about this season, based on age, position and redraft rank.</div><div class="ar">&darr;</div>
+<div class="fb b"><b>2. Check the order</b>Is anyone worth less than the player ranked right behind him in the redraft ranking?</div><div class="ar">&darr;</div>
+<div class="fb b"><b>3. Fix the order</b>Move values the smallest amount needed. Never above his own KTC value.</div><div class="ar">&darr;</div>
+<div class="fb y"><b>4. Outliers are handled</b></div>
+</div>
+
+<h2>Step 1: the starting share</h2>
+<div class="flow">
+<div class="fb"><b>Age + position + redraft rank</b>Looks at how players like him have scored in the past (2014 to 2023).</div><div class="ar">&darr;</div>
+<div class="fb"><b>Points this year, next year, the year after</b>Points above a replacement-level starter.</div><div class="ar">&darr;</div>
+<div class="fb"><b>Count each year less</b>This year 100%, next year 80%, the year after 64%.</div><div class="ar">&darr;</div>
+<div class="fb g"><b>Share = this year's slice of the total</b>Never below 30% or above 85%.<small>Starting value = share &times; KTC value</small></div>
+</div>
+<p><b>Where the redraft rank comes from.</b> It is a redraft ranking, not a dynasty one (DLF is not used here).</p>
+<p><b>2020 to 2026:</b> Sleeper superflex redraft ADP for 63% of players (1,874 of 2,978). Where Sleeper has no number, FantasyPros expert rankings are used (16%, 481 players; for 2020 that list is for 1QB leagues, so those 21 are rougher). The other 21% (623 players) get an estimated rank from their KTC rank at their position and their age.</p>
+<p><b>2014 to 2019:</b> the average of the redraft ranks from FantasyFootballCalculator (1QB PPR, late preseason), MyFantasyLeague (PPR, Aug 15) and a 2014-2019 preseason rankings sheet. Of 1,564 players, 1,224 have all three, 234 have two, and 106 have only FantasyFootballCalculator.</p>
+
+<h2>Fixing the order, in more detail</h2>
+<div class="flow">
+<div class="fb q"><b>Is any player worth less than the one ranked right behind him in the redraft ranking?</b></div>
+<div class="two" style="margin-top:6px">
+<div><div class="lbl">No</div><div class="fb g" style="width:100%">Leave the values as they are.</div></div>
+<div><div class="lbl">Yes</div><div class="fb b" style="width:100%">Move values the smallest amount so the order is right. Nobody goes above his own KTC value.</div></div>
+</div>
+<div class="ar">&darr;</div>
+<div class="fb q"><b>Is a player's KTC value under half of the best KTC value among the next 15 players ranked behind him in the redraft ranking?</b></div>
+<div class="two" style="margin-top:6px">
+<div><div class="lbl">No</div><div class="fb g" style="width:100%">He is fixed with everyone else.</div></div>
+<div><div class="lbl">Yes</div><div class="fb y" style="width:100%">Set him aside. Fix everyone else first, then put him back in his ranked spot between his neighbors.</div></div>
+</div>
+<div class="ar">&darr;</div>
+<div class="fb q"><b>Can he reach that spot without going above his own KTC value?</b></div>
+<div class="two" style="margin-top:6px">
+<div><div class="lbl">Yes</div><div class="fb g" style="width:100%">He takes the spot, as close to his starting value as possible.</div></div>
+<div><div class="lbl">No</div><div class="fb y" style="width:100%">He keeps his starting value and is marked with a &dagger;.</div></div>
+</div>
+<div class="ar">&darr;</div>
+<div class="fb g"><b>Last step</b>If two players have the same value, the better-ranked one gets one point more. All values are whole numbers.</div>
+</div>
+
+<p style="color:var(--mut);font-size:12px">Values are on KTC's 0 to 9,999 scale. Current Value is blank when a player has no KTC value, and for 149 low-value players (KTC 1,369 or less) who have a KTC value but no redraft rank to place them.</p>
+</div>
+<script>
+const LABEL={pa:"Pos / Age",cv:"Current Value",fv:"Future Value",pct:"Current %",year:"Year",name:"Player Name",pos:"Pos",team:"Team",age:"Age",val:"Value",rk:"Rank",prk:"Pos Rank",vt:"Type",sleeper_id:"Sleeper ID",gsis_id:"GSIS ID",pff_id:"PFF ID",mfl_id:"MFL ID",espn_id:"ESPN ID",yahoo_id:"Yahoo ID",sportradar_id:"Sportradar ID",pfr_id:"PFR ID",fantasypros_id:"FantasyPros ID",ktc_id:"KTC ID",nfl_id:"NFL ID",fleaflicker_id:"Fleaflicker ID",cbs_id:"CBS ID",rotowire_id:"Rotowire ID",birthdate:"Birthdate"};
+const NUM=new Set(["year","age","val","rk","prk","cv","fv","pct"]);
+const CORE=["sleeper_id","gsis_id","pff_id"];
+const EXPORT_NAMES={cv:"current_value",fv:"future_value",pct:"current_pct",year:"year",name:"player_name",pos:"position",team:"team",age:"age",val:"ktc_value",rk:"overall_rank",prk:"pos_rank",vt:"value_type"};
+let D,cols,rows,view=[],sort=[["year",-1],["val",-1]],page=0,visible=new Set(["year","name","val","rk","pa","cv","fv","pct","vt"]);
+const OUTSIDE_RANGE=new Set(["2014|Alex Smith|QB", "2014|Andre Williams|RB", "2014|Benny Cunningham|RB", "2014|Carson Palmer|QB", "2014|Chris Ivory|RB", "2014|Darren McFadden|RB", "2014|Dexter McCluster|RB", "2014|Greg Jennings|WR", "2014|Harry Douglas|WR", "2014|James Jones|WR", "2014|Joe Flacco|QB", "2014|Justin Blackmon|WR", "2014|Khiry Robinson|RB", "2014|Lance Dunbar|RB", "2014|Robert Turbin|RB", "2014|Roy Helu|RB", "2014|Sam Bradford|QB", "2014|Stepfan Taylor|RB", "2014|Steve Smith|WR", "2014|Timothy Wright|TE", "2014|Wes Welker|WR", "2015|Alfred Blue|RB", "2015|Andre Ellington|RB", "2015|Andy Dalton|QB", "2015|Antonio Gates|TE", "2015|Arian Foster|RB", "2015|Brandon Coleman|WR", "2015|Brandon LaFell|WR", "2015|Charles Clay|TE", "2015|Cordarrelle Patterson|RB", "2015|Darren McFadden|RB", "2015|Denard Robinson|RB", "2015|Devin Funchess|WR", "2015|Doug Baldwin|WR", "2015|Doug Martin|RB", "2015|Eli Manning|QB", "2015|Jared Cook|TE", "2015|Jason Witten|TE", "2015|Jay Cutler|QB", "2015|Joe Flacco|QB", "2015|Jonas Gray|RB", "2015|Jonathan Stewart|RB", "2015|Joseph Randle|RB", "2015|Justin Blackmon|WR", "2015|Justin Forsett|RB", "2015|Kamar Aiken|WR", "2015|Khiry Robinson|RB", "2015|Lance Dunbar|RB", "2015|Larry Donnell|TE", "2015|LeGarrette Blount|RB", "2015|Leonard Hankerson|WR", "2015|Markus Wheaton|WR", "2015|Mohamed Sanu|WR", "2015|Owen Daniels|TE", "2015|Peyton Manning|QB", "2015|Richard Rodgers|TE", "2015|Robert Turbin|RB", "2015|Sam Bradford|QB", "2015|Terrance Williams|WR", "2015|Tom Brady|QB", "2015|Trent Richardson|RB", "2015|Zach Zenner|RB", "2016|Alfred Morris|RB", "2016|Carson Palmer|QB", "2016|Chris Ivory|RB", "2016|Daniel Lasco|RB", "2016|Danny Amendola|WR", "2016|Darrius Heyward-Bey|WR", "2016|Dion Lewis|RB", "2016|Isaiah Crowell|RB", "2016|Jace Amaro|TE", "2016|Kenny Stills|WR", "2016|Markus Wheaton|WR", "2016|Mike Wallace|WR", "2016|Pierre Garcon|WR", "2016|Richard Rodgers|TE", "2016|Ronnie Hillman|RB", "2016|Shane Vereen|RB", "2016|Spencer Ware|RB", "2016|Steve Smith|WR", "2016|Tajae Sharpe|WR", "2016|Terrell Watson|RB", "2016|Terrelle Pryor|WR", "2016|Tony Romo|QB", "2016|Ty Montgomery|RB", "2016|Victor Cruz|WR", "2016|Virgil Green|TE", "2017|Anquan Boldin|WR", "2017|Antonio Gates|TE", "2017|Branden Oliver|RB", "2017|Cameron Brate|TE", "2017|Charles Clay|TE", "2017|Charles Sims|RB", "2017|Chris Thompson|RB", "2017|De'Angelo Henderson|RB", "2017|Dion Lewis|RB", "2017|Jamaal Williams|RB", "2017|James White|RB", "2017|Jerick McKinnon|RB", "2017|Kareem Hunt|RB", "2017|Kenny Britt|WR", "2017|LeGarrette Blount|RB", "2017|Maxx Williams|TE", "2017|Michael Campanaro|WR", "2017|Rico Gathers|TE", "2017|Rob Kelley|RB", "2017|Seth DeValve|TE", "2017|Tarik Cohen|RB", "2017|Terrance West|RB", "2017|Thomas Rawls|RB", "2017|Tyler Higbee|TE", "2017|Zach Zenner|RB", "2018|Austin Ekeler|RB", "2018|Ben Roethlisberger|QB", "2018|Chris Carson|RB", "2018|Cole Beasley|WR", "2018|Cordarrelle Patterson|RB", "2018|Darren Sproles|RB", "2018|Dez Bryant|WR", "2018|Drew Brees|QB", "2018|Frank Gore|RB", "2018|Isaiah Crowell|RB", "2018|Jamaal Williams|RB", "2018|James White|RB", "2018|Jared Cook|TE", "2018|Jaron Brown|WR", "2018|Joe Flacco|QB", "2018|LeGarrette Blount|RB", "2018|Marlon Mack|RB", "2018|Peyton Barber|RB", "2018|Pierre Garcon|WR", "2018|Sam Bradford|QB", "2018|Tyrod Taylor|QB", "2019|Cameron Brate|TE", "2019|Delanie Walker|TE", "2019|Devin Funchess|WR", "2019|Dion Lewis|RB", "2019|Drew Brees|QB", "2019|Emmanuel Sanders|WR", "2019|Golden Tate|WR", "2019|Greg Olsen|TE", "2019|John Brown|WR", "2019|Larry Fitzgerald|WR", "2019|Marquise Goodwin|WR", "2019|Marvin Jones|WR", "2019|Mohamed Sanu|WR", "2019|Rob Gronkowski|TE", "2019|Ted Ginn|WR", "2019|Trey Burton|TE", "2019|Tyler Eifert|TE", "2020|Albert Okwuegbunam|TE", "2020|Allen Lazard|WR", "2020|Andy Isabella|WR", "2020|Auden Tate|WR", "2020|Ben Roethlisberger|QB", "2020|Benny Snell|RB", "2020|Boston Scott|RB", "2020|Breshad Perriman|WR", "2020|C.J. Uzomah|TE", "2020|Cameron Brate|TE", "2020|Carlos Hyde|RB", "2020|Corey Davis|WR", "2020|Dan Arnold|TE", "2020|Darwin Thompson|RB", "2020|Devonta Freeman|RB", "2020|Eric Ebron|TE", "2020|Gus Edwards|RB", "2020|Harrison Bryant|TE", "2020|Hunter Renfrow|WR", "2020|Ito Smith|RB", "2020|J.J. Arcega-Whiteside|WR", "2020|J.J. Taylor|RB", "2020|James White|RB", "2020|Jamison Crowder|WR", "2020|Jeff Wilson|RB", "2020|John Ross|WR", "2020|Jordan Howard|RB", "2020|Josh Oliver|TE", "2020|Josh Reynolds|WR", "2020|Joshua Kelley|RB", "2020|Justin Jackson|RB", "2020|Kyle Rudolph|TE", "2020|Lamar Miller|RB", "2020|Logan Thomas|TE", "2020|O.J. Howard|TE", "2020|Philip Rivers|QB", "2020|Phillip Lindsay|RB", "2020|Quintez Cephus|WR", "2020|Sammy Watkins|WR", "2020|Scotty Miller|WR", "2020|Tarik Cohen|RB", "2020|Trayveon Williams|RB", "2020|Tyler Johnson|WR", "2020|Wayne Gallman|RB", "2021|Allen Lazard|WR", "2021|Anthony Firkser|TE", "2021|Anthony Miller|WR", "2021|Anthony Schwartz|WR", "2021|Antonio Brown|WR", "2021|Austin Hooper|TE", "2021|Blake Jarwin|TE", "2021|Cam Akers|RB", "2021|Chris Herndon|TE", "2021|Dan Arnold|TE", "2021|Davis Mills|QB", "2021|Dawson Knox|TE", "2021|DeeJay Dallas|RB", "2021|Demarcus Robinson|WR", "2021|Deonte Harris|WR", "2021|Drew Lock|QB", "2021|Drew Sample|TE", "2021|Dwayne Haskins|QB", "2021|Eno Benjamin|RB", "2021|Gerald Everett|TE", "2021|Harrison Bryant|TE", "2021|Hayden Hurst|TE", "2021|Hunter Bryant|TE", "2021|Ian Thomas|TE", "2021|JaMycal Hasty|RB", "2021|Jacob Harris|WR", "2021|Jaelon Darden|WR", "2021|Jake Funk|RB", "2021|Jalen Guyton|WR", "2021|James Conner|RB", "2021|James Washington|WR", "2021|Jared Cook|TE", "2021|Jimmy Garoppolo|QB", "2021|Josh Reynolds|WR", "2021|Joshua Kelley|RB", "2021|Kenyan Drake|RB", "2021|Lynn Bowden|WR", "2021|Marquez Valdes-Scantling|WR", "2021|Matt Ryan|QB", "2021|Michael Thomas|WR", "2021|Mike Strachan|WR", "2021|Mo Alie-Cox|TE", "2021|N'Keal Harry|WR", "2021|O.J. Howard|TE", "2021|Olamide Zaccheaus|WR", "2021|Rashaad Penny|RB", "2021|Rob Gronkowski|TE", "2021|Ryan Fitzpatrick|QB", "2021|Samaje Perine|RB", "2021|Scott Miller|WR", "2021|Tarik Cohen|RB", "2021|Tevin Coleman|RB", "2021|Tim Patrick|WR", "2021|Tre'Quan Smith|WR", "2021|Tyler Johnson|WR", "2021|Tyrod Taylor|QB", "2022|Adam Trautman|TE", "2022|Anthony McFarland Jr.|RB", "2022|Bailey Zappe|QB", "2022|Benny Snell|RB", "2022|Brycen Hopkins|TE", "2022|Byron Pringle|WR", "2022|Cameron Brate|TE", "2022|Corey Davis|WR", "2022|Damarea Crockett|RB", "2022|Dan Arnold|TE", "2022|Daniel Jones|QB", "2022|Demetric Felton|RB", "2022|Dontrell Hilliard|RB", "2022|J.J. Taylor|RB", "2022|JaMycal Hasty|RB", "2022|Jimmy Garoppolo|QB", "2022|Jonnu Smith|TE", "2022|Jordan Mason|RB", "2022|Kellen Mond|QB", "2022|Kene Nwangwu|RB", "2022|Kenneth Dixon|RB", "2022|Kenny Golladay|WR", "2022|Kyle Philips|WR", "2022|Kylin Hill|RB", "2022|Marcus Mariota|QB", "2022|Marlon Mack|RB", "2022|Matt Breida|RB", "2022|Mecole Hardman|WR", "2022|Melvin Gordon|RB", "2022|Mitchell Trubisky|QB", "2022|O.J. Howard|TE", "2022|Odell Beckham Jr.|WR", "2022|Raheem Mostert|RB", "2022|Rashard Higgins|WR", "2022|Ronald Jones|RB", "2022|Russell Gage|WR", "2022|Salvon Ahmed|RB", "2022|Sam Ehlinger|QB", "2022|Samaje Perine|RB", "2022|Sammy Watkins|WR", "2022|Taylor Heinicke|QB", "2022|Teddy Bridgewater|QB", "2022|Tony Jones|RB", "2022|Trayveon Williams|RB", "2022|Tre McKitty|TE", "2022|Tre'Quan Smith|WR", "2022|Ty Johnson|RB", "2022|Tyler Badie|RB", "2022|Tyler Conklin|TE", "2022|Tyree Jackson|TE", "2022|Tyrod Taylor|QB", "2022|Will Dissly|TE", "2022|Zach Pascal|WR", "2023|Aidan O'Connell|QB", "2023|Anthony McFarland Jr.|RB", "2023|Anthony Schwartz|WR", "2023|Austin Hooper|TE", "2023|Bailey Zappe|QB", "2023|Boston Scott|RB", "2023|Braxton Berrios|WR", "2023|Bryce Ford-Wheaton|WR", "2023|Brycen Hopkins|TE", "2023|Cameron Latu|TE", "2023|Cedrick Wilson|WR", "2023|Chase Edmonds|RB", "2023|D'Ernest Johnson|RB", "2023|Darrell Henderson|RB", "2023|Demetric Felton|RB", "2023|Donald Parham|TE", "2023|Drew Sample|TE", "2023|Equanimeous St. Brown|WR", "2023|Harrison Bryant|TE", "2023|Hassan Haskins|RB", "2023|Hunter Long|TE", "2023|JaMycal Hasty|RB", "2023|Jacoby Brissett|QB", "2023|Jalen Guyton|WR", "2023|Jamal Agnew|WR", "2023|James Robinson|RB", "2023|Jerick McKinnon|RB", "2023|Jimmy Garoppolo|QB", "2023|Jonnu Smith|TE", "2023|Josiah Deguara|TE", "2023|Justin Shorter|WR", "2023|K.J. Hamler|WR", "2023|Ke'Shawn Vaughn|RB", "2023|Kenny McIntosh|RB", "2023|Malik Davis|RB", "2023|Marvin Jones|WR", "2023|Matt Corral|QB", "2023|Matthew Stafford|QB", "2023|Michael Thomas|WR", "2023|Mike Gesicki|TE", "2023|Mo Alie-Cox|TE", "2023|Myles Gaskin|RB", "2023|Nick Westbrook-Ikhine|WR", "2023|Noah Brown|WR", "2023|Nyheim Hines|RB", "2023|Odell Beckham Jr.|WR", "2023|Olamide Zaccheaus|WR", "2023|Peyton Hendershot|TE", "2023|Raheem Blackshear|RB", "2023|Robert Tonyan Jr.|TE", "2023|Ronald Jones|RB", "2023|Russell Gage|WR", "2023|Scott Miller|WR", "2023|Taylor Heinicke|QB", "2023|Teagan Quitoriano|TE", "2023|Tommy Tremble|TE", "2023|Trayveon Williams|RB", "2023|Tre McKitty|TE", "2023|Tre'Quan Smith|WR", "2023|Trent Sherfield|WR", "2023|Trey Sermon|RB", "2023|Ty Johnson|RB", "2023|Tyler Conklin|TE", "2023|Will Dissly|TE", "2024|Aidan O'Connell|QB", "2024|Albert Okwuegbunam|TE", "2024|Andrew Ogletree|TE", "2024|Anthony Schwartz|WR", "2024|Brandin Cooks|WR", "2024|Cam Akers|RB", "2024|Cameron Latu|TE", "2024|Chris Rodriguez Jr.|RB", "2024|Clyde Edwards-Helaire|RB", "2024|Courtland Sutton|WR", "2024|Dalvin Cook|RB", "2024|DeeJay Dallas|RB", "2024|Demarcus Robinson|WR", "2024|Denzel Mims|WR", "2024|Deonte Harris|WR", "2024|Donald Parham|TE", "2024|Dyami Brown|WR", "2024|Emanuel Wilson|RB", "2024|Evan Hull|RB", "2024|Gus Edwards|RB", "2024|Harrison Bryant|TE", "2024|Irv Smith Jr|TE", "2024|Isaiah Spiller|RB", "2024|Jahan Dotson|WR", "2024|Jalen Guyton|WR", "2024|Jalen Nailor|WR", "2024|Jamaal Williams|RB", "2024|Jaret Patterson|RB", "2024|Jason Brownlee|WR", "2024|Joe Flacco|QB", "2024|Josh Oliver|TE", "2024|Josh Reynolds|WR", "2024|Juju Smith-Schuster|WR", "2024|Julius Chestnut|RB", "2024|Justin Shorter|WR", "2024|K.J. Hamler|WR", "2024|Kalif Raymond|WR", "2024|Keaontay Ingram|RB", "2024|Kendall Milton|RB", "2024|Kendrick Bourne|WR", "2024|Kene Nwangwu|RB", "2024|Kevin Harris|RB", "2024|Lucas Krull|TE", "2024|Mack Hollins|WR", "2024|Malik Davis|RB", "2024|Marquez Valdes-Scantling|WR", "2024|Mason Tipton|WR", "2024|Michael Carter|RB", "2024|Mike Williams|WR", "2024|Nick Mullens|QB", "2024|Noah Brown|WR", "2024|Parris Campbell|WR", "2024|Ray-Ray McCloud|WR", "2024|Ronnie Bell|WR", "2024|Ronnie Rivers|RB", "2024|Samaje Perine|RB", "2024|Stefon Diggs|WR", "2024|Taysom Hill|TE", "2024|Trenton Irwin|WR", "2024|Tyler Boyd|WR", "2024|Tyler Higbee|TE", "2024|Tyrion Davis-Price|RB", "2024|Will Dissly|TE", "2024|Zach Ertz|TE", "2024|Zach Evans|RB", "2024|Zonovan Knight|RB", "2025|Aaron Jones|RB", "2025|Adam Trautman|TE", "2025|Andrew Ogletree|TE", "2025|Ashton Dulin|WR", "2025|Austin Hooper|TE", "2025|Ben Skowronek|WR", "2025|Brandin Cooks|WR", "2025|Carson Steele|RB", "2025|Carson Wentz|QB", "2025|Charlie Kolar|TE", "2025|Chris Brooks|RB", "2025|Chris Rodriguez Jr.|RB", "2025|Christian Kirk|WR", "2025|Christian Watson|WR", "2025|Clyde Edwards-Helaire|RB", "2025|DJ Turner|WR", "2025|Dallas Goedert|TE", "2025|Demarcus Robinson|WR", "2025|Devin Duvernay|WR", "2025|Drew Sample|TE", "2025|Dylan Laube|RB", "2025|Eric Gray|RB", "2025|Erik Ezukanma|WR", "2025|Gerald Everett|TE", "2025|Harrison Bryant|TE", "2025|Hassan Haskins|RB", "2025|Hayden Hurst|TE", "2025|Irv Smith Jr|TE", "2025|Israel Abanikanda|RB", "2025|Jake Bobo|WR", "2025|Jalen Reagor|WR", "2025|Josh Oliver|TE", "2025|Josh Reynolds|WR", "2025|Josh Whyle|TE", "2025|Julius Chestnut|RB", "2025|Keenan Allen|WR", "2025|Kendall Milton|RB", "2025|Kendrick Bourne|WR", "2025|Kenny McIntosh|RB", "2025|Kylen Granson|TE", "2025|Lil'Jordan Humphrey|WR", "2025|Lucas Krull|TE", "2025|Mack Hollins|WR", "2025|Marquez Valdes-Scantling|WR", "2025|Nick Westbrook-Ikhine|WR", "2025|Noah Brown|WR", "2025|Olamide Zaccheaus|WR", "2025|Peyton Hendershot|TE", "2025|Raheem Mostert|RB", "2025|Rakim Jarrett|WR", "2025|Ray-Ray McCloud|WR", "2025|Sincere McCormick|RB", "2025|Sione Vaki|RB", "2025|Stefon Diggs|WR", "2025|Stone Smartt|TE", "2025|Tim Patrick|WR", "2025|Tip Reiman|TE", "2025|Treylon Burks|WR", "2025|Tylan Wallace|WR", "2025|Tyler Badie|RB", "2025|Tyler Higbee|TE", "2025|Van Jefferson|WR", "2025|Will Mallory|TE", "2025|Zay Jones|WR", "2026|Aaron Jones|RB", "2026|Adam Trautman|TE", "2026|Arian Smith|WR", "2026|Bo Melton|WR", "2026|Brevin Jordan|TE", "2026|Bub Means|WR", "2026|Calvin Ridley|WR", "2026|Charlie Kolar|TE", "2026|Chig Okonkwo|TE", "2026|Christian Kirk|WR", "2026|Dallas Goedert|TE", "2026|Darren Waller|TE", "2026|David Bell|WR", "2026|David Njoku|TE", "2026|Davis Allen|TE", "2026|Dawson Knox|TE", "2026|Deebo Samuel|WR", "2026|Demarcus Robinson|WR", "2026|Devaughn Vele|WR", "2026|Efton Chism III|WR", "2026|Evan Engram|TE", "2026|Foster Moreau|TE", "2026|Frank Gore Jr.|RB", "2026|Geno Smith|QB", "2026|Greg Dortch|WR", "2026|Harrison Bryant|TE", "2026|Hunter Henry|TE", "2026|Hunter Long|TE", "2026|Israel Abanikanda|RB", "2026|Jacoby Brissett|QB", "2026|Jakobi Meyers|WR", "2026|Jalen Reagor|WR", "2026|James Conner|RB", "2026|Jared Wiley|TE", "2026|Javon Baker|WR", "2026|Jawhar Jordan|RB", "2026|Jaydon Blue|RB", "2026|Jeremy McNichols|RB", "2026|Jeremy Ruckert|TE", "2026|Jerome Ford|RB", "2026|Joe Flacco|QB", "2026|Jordan Mason|RB", "2026|Josh Jacobs|RB", "2026|Josh Oliver|TE", "2026|Julius Chestnut|RB", "2026|Justice Hill|RB", "2026|KaVontae Turpin|WR", "2026|Kendall Milton|RB", "2026|Kendrick Bourne|WR", "2026|Kirk Cousins|QB", "2026|Le'Veon Moss|RB", "2026|Lil'Jordan Humphrey|WR", "2026|Malachi Corley|WR", "2026|Malik Davis|RB", "2026|MarShawn Lloyd|RB", "2026|Mason Tipton|WR", "2026|Matthew Hibner|TE", "2026|Najee Harris|RB", "2026|Nick Westbrook-Ikhine|WR", "2026|Olamide Zaccheaus|WR", "2026|Reggie Virgil|WR", "2026|Riley Leonard|QB", "2026|Roschon Johnson|RB", "2026|Samaje Perine|RB", "2026|Skyy Moore|WR", "2026|Stefon Diggs|WR", "2026|Tahj Washington|WR", "2026|Terion Stewart|RB", "2026|Terrell Jennings|RB", "2026|Thomas Fidone II|TE", "2026|Tyler Higbee|TE", "2026|Tyler Scott|WR", "2026|Tyrell Shavers|WR", "2026|Will Dissly|TE", "2026|Will Howard|QB", "2026|Xavier Gipson|WR", "2026|Zamir White|RB", "2026|Zavier Scott|RB"]);
+const DAGGERS=new Set(["2014|Andre Brown|RB", "2014|Darren Sproles|RB", "2014|David Wilson|RB", "2014|DeAngelo Williams|RB", "2014|Donald Brown|RB", "2014|Frank Gore|RB", "2014|Fred Jackson|RB", "2014|Knowshon Moreno|RB", "2014|LeGarrette Blount|RB", "2014|Mark Ingram|RB", "2014|Maurice Jones-Drew|RB", "2014|Shonn Greene|RB", "2014|Steven Jackson|RB", "2015|Carson Palmer|QB", "2015|Chris Ivory|RB", "2015|Danny Woodhead|RB", "2015|Darren Sproles|RB", "2015|DeAngelo Williams|RB", "2015|Eddie Royal|WR", "2015|Fred Jackson|RB", "2015|Rashad Jennings|RB", "2015|Reggie Bush|RB", "2015|Ronnie Hillman|RB", "2015|Ty Montgomery|RB", "2016|Arian Foster|RB", "2016|Chris Johnson|RB", "2016|Christine Michael|RB", "2016|Dak Prescott|QB", "2016|Darren McFadden|RB", "2016|Darren Sproles|RB", "2016|DeAngelo Williams|RB", "2016|James White|RB", "2016|Justin Forsett|RB", "2016|LeGarrette Blount|RB", "2016|Rashad Jennings|RB", "2016|Tim Hightower|RB", "2017|Chris Hogan|WR", "2017|Darren McFadden|RB", "2017|Darren Sproles|RB", "2017|Frank Gore|RB", "2017|Jacquizz Rodgers|RB", "2017|Jamaal Charles|RB", "2017|Jeremy Hill|RB", "2017|Jonathan Stewart|RB", "2017|Matt Forte|RB", "2017|Rex Burkhead|RB", "2017|Ryan Mathews|RB", "2017|Shane Vereen|RB", "2017|Tim Hightower|RB", "2017|Wendell Smallwood|RB", "2018|Adrian Peterson|RB", "2018|Alfred Morris|RB", "2018|Josh McCown|QB", "2018|Marshawn Lynch|RB", "2019|Lamar Miller|RB", "2020|Adam Humphries|WR", "2020|Adrian Peterson|RB", "2020|Alshon Jeffery|WR", "2020|Andy Dalton|QB", "2020|Anthony Firkser|TE", "2020|Antonio Brown|WR", "2020|Cole Beasley|WR", "2020|Cordarrelle Patterson|RB", "2020|D'Onta Foreman|RB", "2020|Damien Williams|RB", "2020|Darrel Williams|RB", "2020|DeSean Jackson|WR", "2020|Dede Westbrook|WR", "2020|Derrius Guice|RB", "2020|Giovani Bernard|RB", "2020|Jalen Hurd|WR", "2020|Jamaal Williams|RB", "2020|Jarrett Stidham|QB", "2020|Julian Edelman|WR", "2020|Kalen Ballage|RB", "2020|Kendrick Bourne|WR", "2020|Larry Fitzgerald|WR", "2020|Marcus Mariota|QB", "2020|Marquez Valdes-Scantling|WR", "2020|Mason Rudolph|QB", "2020|Mike Davis|RB", "2020|Miles Boykin|WR", "2020|Mitchell Trubisky|QB", "2020|Mohamed Sanu|WR", "2020|Myles Gaskin|RB", "2020|Nick Foles|QB", "2020|P.J. Walker|QB", "2020|Qadree Ollison|RB", "2020|Randall Cobb|WR", "2020|Rex Burkhead|RB", "2020|Ricky Seals-Jones|TE", "2020|Robert Tonyan Jr.|TE", "2020|Russell Gage|WR", "2020|Ryan Fitzpatrick|QB", "2020|Ryan Griffin|TE", "2020|Steven Sims Jr.|WR", "2020|Taysom Hill|TE", "2020|Tyrell Williams|WR", "2020|Tyrod Taylor|QB", "2021|Adam Humphries|WR", "2021|Andy Dalton|QB", "2021|Ben Roethlisberger|QB", "2021|C.J. Uzomah|TE", "2021|Cam Newton|QB", "2021|Cole Beasley|WR", "2021|Cordarrelle Patterson|RB", "2021|David Johnson|RB", "2021|Devontae Booker|RB", "2021|Emmanuel Sanders|WR", "2021|Eric Ebron|TE", "2021|Gardner Minshew|QB", "2021|Jacob Eason|QB", "2021|Jerick McKinnon|RB", "2021|Justice Hill|RB", "2021|Kalen Ballage|RB", "2021|Keelan Cole|WR", "2021|Kendrick Bourne|WR", "2021|Latavius Murray|RB", "2021|Malcolm Brown|RB", "2021|Mark Ingram|RB", "2021|Matt Breida|RB", "2021|Mitchell Trubisky|QB", "2021|Qadree Ollison|RB", "2021|Randall Cobb|WR", "2021|Royce Freeman|RB", "2021|Sam Ehlinger|QB", "2021|T.Y. Hilton|WR", "2021|Taylor Heinicke|QB", "2021|Trayveon Williams|RB", "2022|A.J. Green|WR", "2022|Ameer Abdullah|RB", "2022|Andy Dalton|QB", "2022|Anthony Firkser|TE", "2022|Blake Jarwin|TE", "2022|Carson Strong|QB", "2022|Damien Williams|RB", "2022|Dare Ogunbowale|RB", "2022|Drew Lock|QB", "2022|Geno Smith|QB", "2022|Giovani Bernard|RB", "2022|Hunter Bryant|TE", "2022|Jacob Hollister|TE", "2022|Jacoby Brissett|QB", "2022|Josh Oliver|TE", "2022|Justin Jackson|RB", "2022|Kenneth Dixon|RB", "2022|Lamical Perine|RB", "2022|Mark Ingram|RB", "2022|Mason Rudolph|QB", "2022|Mike White|QB", "2022|Phillip Lindsay|RB", "2022|Rex Burkhead|RB", "2022|Ricky Seals-Jones|TE", "2022|Sam Darnold|QB", "2022|Skylar Thompson|QB", "2023|Allen Robinson|WR", "2023|Andy Dalton|QB", "2023|Colt McCoy|QB", "2023|Cooper Rush|QB", "2023|Cordarrelle Patterson|RB", "2023|Dan Arnold|TE", "2023|Drew Lock|QB", "2023|Durham Smythe|TE", "2023|J.D. McKissic|RB", "2023|Jake Haener|QB", "2023|Jamison Crowder|WR", "2023|Jaren Hall|QB", "2023|Josh Doctson|WR", "2023|Kenyan Drake|RB", "2023|Kyle Allen|QB", "2023|Larry Rountree III|RB", "2023|Latavius Murray|RB", "2023|Leonard Fournette|RB", "2023|Lew Nichols|RB", "2023|Logan Thomas|TE", "2023|Marcus Mariota|QB", "2023|Marquise Goodwin|WR", "2023|Matt Breida|RB", "2023|Max Duggan|QB", "2023|Melvin Gordon|RB", "2023|Mitchell Trubisky|QB", "2023|Mohamed Ibrahim|RB", "2023|N'Keal Harry|WR", "2023|Nelson Agholor|WR", "2023|O.J. Howard|TE", "2023|P.J. Walker|QB", "2023|Ryan Tannehill|QB", "2023|Sam Ehlinger|QB", "2023|Sean Clifford|QB", "2023|Skylar Thompson|QB", "2023|Snoop Conner|RB", "2023|Teddy Bridgewater|QB", "2023|Tony Jones|RB", "2023|Trestan Ebner|RB", "2023|Tyler Badie|RB", "2023|Tyree Jackson|TE", "2024|Allen Robinson|WR", "2024|Anthony McFarland Jr.|RB", "2024|Boston Scott|RB", "2024|Brycen Hopkins|TE", "2024|C.J. Uzomah|TE", "2024|Chris Brooks|RB", "2024|Cordarrelle Patterson|RB", "2024|DeAndre Carter|WR", "2024|Durham Smythe|TE", "2024|Gary Brightwell|RB", "2024|JaMycal Hasty|RB", "2024|James Robinson|RB", "2024|Jamison Crowder|WR", "2024|Jerick McKinnon|RB", "2024|John Bates|TE", "2024|Josh Doctson|WR", "2024|Joshua Kelley|RB", "2024|Josiah Deguara|TE", "2024|Kareem Hunt|RB", "2024|Ke'Shawn Vaughn|RB", "2024|Leonard Fournette|RB", "2024|Marcus Mariota|QB", "2024|Marquise Goodwin|WR", "2024|Matt Breida|RB", "2024|Michael Thomas|WR", "2024|Myles Gaskin|RB", "2024|Nelson Agholor|WR", "2024|Rashaad Penny|RB", "2024|Robert Tonyan Jr.|TE", "2024|Robert Woods|WR", "2024|Royce Freeman|RB", "2024|Salvon Ahmed|RB", "2024|Sterling Shepard|WR", "2024|Tanner Hudson|TE", "2024|Teagan Quitoriano|TE", "2024|Tony Jones|RB", "2024|Travis Homer|RB", "2024|Tyler Badie|RB", "2025|Adam Prentice|RB", "2025|Alec Ingold|RB", "2025|Ameer Abdullah|RB", "2025|Andy Dalton|QB", "2025|Blake Watson|RB", "2025|Cedrick Wilson|WR", "2025|Chase Edmonds|RB", "2025|Chris Evans|RB", "2025|Craig Reynolds|RB", "2025|D'Ernest Johnson|RB", "2025|D'Onta Foreman|RB", "2025|David Moore|WR", "2025|DeeJay Dallas|RB", "2025|Deshaun Watson|QB", "2025|Gus Edwards|RB", "2025|Hunter Long|TE", "2025|Jamaal Williams|RB", "2025|Jeff Wilson|RB", "2025|Kalif Raymond|WR", "2025|Nelson Agholor|WR", "2025|Quinn Ewers|QB", "2025|Raheem Blackshear|RB", "2025|Ronnie Rivers|RB", "2025|Scott Miller|WR", "2025|Sterling Shepard|WR", "2025|Travis Homer|RB", "2025|Trayveon Williams|RB", "2025|Tyler Boyd|WR", "2025|Will Howard|QB", "2025|Zack Moss|RB", "2026|Alexander Mattison|RB", "2026|Antonio Gibson|RB", "2026|Austin Ekeler|RB", "2026|Ben Skowronek|WR", "2026|Brandin Cooks|WR", "2026|Carson Wentz|QB", "2026|Curtis Samuel|WR", "2026|DeAndre Hopkins|WR", "2026|Derius Davis|WR", "2026|Deuce Vaughn|RB", "2026|Devin Duvernay|WR", "2026|Dohnte Meyers|WR", "2026|Dylan Laube|RB", "2026|Grant Calcaterra|TE", "2026|Hassan Haskins|RB", "2026|Jacob Saylors|RB", "2026|Jake Bobo|WR", "2026|Jake Browning|QB", "2026|Jamari Thrash|WR", "2026|Joe Mixon|RB", "2026|Johnny Wilson|WR", "2026|Josh Reynolds|WR", "2026|Juju Smith-Schuster|WR", "2026|Kalif Raymond|WR", "2026|Kareem Hunt|RB", "2026|Kenny McIntosh|RB", "2026|LaJohntay Wester|WR", "2026|Malik Heath|WR", "2026|Miles Sanders|RB", "2026|Nate Boerkircher|TE", "2026|Nate Carter|RB", "2026|Nick Chubb|RB", "2026|Noah Brown|WR", "2026|Odell Beckham Jr.|WR", "2026|Ray-Ray McCloud|WR", "2026|Sincere McCormick|RB", "2026|Sterling Shepard|WR", "2026|Taysom Hill|TE", "2026|Tim Patrick|WR", "2026|Travis Homer|RB", "2026|Trayveon Williams|RB", "2026|Trey Sermon|RB", "2026|Ty Chandler|RB", "2026|Tylan Wallace|WR", "2026|Tyler Johnson|WR", "2026|Tyler Lockett|WR", "2026|Van Jefferson|WR", "2026|Zay Jones|WR"]);
+const $=id=>document.getElementById(id);
+function showTab(t){const m=t==="method";$("view-values").style.display=m?"none":"";$("view-method").style.display=m?"block":"none";$("tab-values").classList.toggle("on",!m);$("tab-method").classList.toggle("on",m);try{history.replaceState(null,"",m?"#methodology":location.pathname+location.search)}catch(e){}window.scrollTo(0,0)}
+document.getElementById("tab-values").onclick=()=>showTab("values");document.getElementById("tab-method").onclick=()=>showTab("method");
+if(location.hash==="#methodology")showTab("method");
+
+fetch("data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{D=d;cols=d.cols.filter(c=>c!=="cv").concat(["cv","fv","pct"]);rows=d.rows.map(r=>{const o=Object.fromEntries(d.cols.map((c,i)=>[c,r[i]]));if(o.cv!==null&&o.cv!==undefined&&o.val){o.fv=o.val-o.cv;o.pct=Math.round(o.cv/o.val*1000)/10}else{o.fv=null;o.pct=null}return o});init()});
+function init(){
+ const ys=[...new Set(rows.map(r=>r.year))].sort((a,b)=>a-b);
+ for(const s of [$("y1"),$("y2")])for(const y of ys)s.add(new Option(y,y));
+ $("y1").value=ys[0];$("y2").value=ys[ys.length-1];
+ for(const t of [...new Set(rows.flatMap(r=>(r.team||"").split(",")).filter(Boolean))].sort())$("team").add(new Option(t,t));
+ renderColList();
+ $("colchk").onclick=e=>{
+  if(e.target.id==="resetorder"){colOrder=DEFAULT_ORDER.slice();saveOrder();renderColList();renderHead();render()}
+  else if(e.target.dataset.to!==undefined)moveCol(e.target.dataset.c,+e.target.dataset.to)};
+ $("colchk").onchange=e=>{const c=e.target.dataset.c;e.target.checked?visible.add(c):visible.delete(c);renderHead();render()};
+ for(const id of ["q","y1","y2","pos","team","vt","vmin","vmax","amin","amax","rmax","psz"])$(id).addEventListener("input",()=>{page=0;apply()});
+ $("reset").onclick=()=>{for(const id of ["q","pos","team","vt","vmin","vmax","amin","amax","rmax"])$(id).value="";$("y1").value=ys[0];$("y2").value=ys[ys.length-1];page=0;apply()};
+ $("prev").onclick=()=>{if(page>0){page--;render()}};
+ $("next").onclick=()=>{if((page+1)*+$("psz").value<dispSrc().length){page++;render()}};
+ $("expcsv").onclick=()=>exportFile("csv");$("expjson").onclick=()=>exportFile("json");
+ $("copy").onclick=copyTSV;
+ $("outr").onchange=()=>{page=0;render()};
+ renderHead();apply();
+}
+function num(id){const v=$(id).value;return v===""?null:+v}
+function apply(){
+ const q=$("q").value.trim().toLowerCase(),y1=+$("y1").value,y2=+$("y2").value,pos=$("pos").value,team=$("team").value,vt=$("vt").value;
+ const vmin=num("vmin"),vmax=num("vmax"),amin=num("amin"),amax=num("amax"),rmax=num("rmax");
+ view=rows.filter(r=>r.year>=Math.min(y1,y2)&&r.year<=Math.max(y1,y2)&&(!pos||r.pos===pos)&&(!team||(r.team||"").split(",").includes(team))&&(!vt||r.vt===vt)
+  &&(vmin===null||r.val>=vmin)&&(vmax===null||r.val<=vmax)&&(amin===null||(r.age!==null&&r.age>=amin))&&(amax===null||(r.age!==null&&r.age<=amax))
+  &&(rmax===null||r.prk<=rmax)&&(!q||r.name.toLowerCase().includes(q)));
+ doSort();render();
+}
+function doSort(){
+ view.sort((a,b)=>{for(const [c,d] of sort){let x=a[c],y=b[c];if(x===y)continue;if(x===null||x===undefined)return 1;if(y===null||y===undefined)return -1;
+  const r=NUM.has(c)?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});if(r)return r*d}return 0});
+}
+function renderHead(){
+ $("head").innerHTML=order().map(c=>{const s=sort.find(s=>s[0]===c);if(c==="pa"){const part=(k,t)=>{const x=sort.find(x=>x[0]===k);return `<span data-s="${k}" class="${x?"s"+(x[1]<0?" d":""):""}">${t}</span>`};
+   return `<th data-c="pa">${part("prk","Pos")}<b class="dot"></b>${part("age","Age")}</th>`}
+  return `<th data-c="${c}" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]}</th>`}).join("");
+ for(const th of $("head").children)th.onclick=e=>{if(suppressClick)return;
+  // In the combined Pos / Age header, tapping "Pos" sorts by pos rank and tapping "Age" sorts by age
+  const part=e.target.closest("[data-s]"),c=part?part.dataset.s:(th.dataset.c==="pa"?"prk":th.dataset.c),i=sort.findIndex(s=>s[0]===c);
+  if(e.shiftKey){if(i>=0)sort[i][1]*=-1;else sort.push([c,NUM.has(c)&&c!=="rk"&&c!=="prk"&&c!=="year"?-1:1])}
+  else{const d=i===0?-sort[0][1]:(NUM.has(c)&&c!=="rk"&&c!=="prk"?-1:1);sort=[[c,d]]}
+  renderHead();doSort();page=0;render()};
+ enableHeaderDrag();
+}
+function cell(c,r){const v=r[c];
+ if(c==="vt")return `<td><span class="tag ${v}">${v}</span></td>`;
+ if(c==="pa")return paCell(r);
+ if(v===null||v===undefined)return `<td class="${NUM.has(c)?"n":""}"></td>`;
+ if(c==="rk")return `<td class="rk">${v}</td>`;
+ if(c==="name")return `<td class="nm"><a>${esc(v)}</a>${r.team?`<i>${esc(r.team)}</i>`:""}</td>`;
+ if(c==="cv")return `<td class="n val">${v.toLocaleString()}${DAGGERS.has(r.year+"|"+r.name+"|"+r.pos)?`<sup title="Cannot fit: his whole KTC value is worth less than the player ranked just behind him, so he keeps his starting value" style="color:#f0b35a;cursor:help"> †</sup>`:""}</td>`;
+ if(c==="fv")return `<td class="n val">${v.toLocaleString()}</td>`;
+ if(c==="pct")return `<td class="n">${v.toFixed(1)}%</td>`;
+ if(c==="val")return `<td class="n val">${v.toLocaleString()}</td>`;
+ if(c==="team")return `<td class="dim"><i>${esc(v)}</i></td>`;
+ if(c==="year"){const k=Math.min(2026,Math.max(2014,v))-2014,h=196+k*5.5,l=k%2?78:68;return `<td class="n yr"><span style="background:hsla(${h},60%,50%,.2);color:hsl(${h},85%,${l}%);border:1px solid hsla(${h},60%,60%,.45)">${v}</span></td>`};
+ return `<td class="${NUM.has(c)?"n":""}">${esc(v)}</td>`}
+// Combined Pos / Age column, like KTC: "RB1 . 24.7 y.o." (table only; export keeps pos, pos_rank and age as separate columns)
+function paCell(r){
+ const p=r.pos?esc(r.pos)+(r.prk??""):"",a=r.age!==null&&r.age!==undefined?r.age+" y.o.":"";
+ return `<td class="n pa">${p}${p&&a?'<b class="dot"></b>':""}${a}</td>`}
+function vis_has(c){return visible.has(c)}
+const DEFAULT_ORDER=["rk","name","val","pa","cv","fv","pct","year","vt","birthdate"];
+let colOrder=loadOrder();
+function loadOrder(){
+ try{const s=JSON.parse(localStorage.getItem("ktc-col-order"));
+  if(Array.isArray(s)){const base=DEFAULT_ORDER.filter(c=>c!=="cv"&&c!=="fv"&&c!=="pct"),t=s.filter(c=>DEFAULT_ORDER.includes(c));if(base.every(c=>t.includes(c))){for(const k of ["cv","fv","pct"])if(!t.includes(k)){const ref=k==="cv"?"pa":k==="fv"?"cv":"fv";const i=t.indexOf(ref);t.splice(i>=0?i+1:t.length,0,k)}return t}}}catch(e){}
+ return DEFAULT_ORDER.slice();
+}
+function saveOrder(){try{localStorage.setItem("ktc-col-order",JSON.stringify(colOrder))}catch(e){}}
+function moveCol(c,to){
+ const from=colOrder.indexOf(c);if(from<0||to<0||to>=colOrder.length||from===to)return;
+ colOrder.splice(to,0,colOrder.splice(from,1)[0]);saveOrder();renderColList();renderHead();render();
+}
+function renderColList(){
+ $("colchk").innerHTML=colOrder.map((c,i)=>`<label><input type="checkbox" data-c="${c}" ${visible.has(c)?"checked":""}>${LABEL[c]} <button type="button" data-c="${c}" data-to="${i-1}" ${i===0?"disabled":""}>&larr;</button><button type="button" data-c="${c}" data-to="${i+1}" ${i===colOrder.length-1?"disabled":""}>&rarr;</button></label>`).join("")+`<button type="button" id="resetorder">Reset order</button>`;
+}
+let suppressClick=false;
+// Touch and mouse drag: press and hold a header for 0.35s, then drag it onto another header and let go.
+function enableHeaderDrag(){
+ for(const th of $("head").children){
+  th.onpointerdown=()=>{
+   const c=th.dataset.c;let active=false;
+   const timer=setTimeout(()=>{active=true;th.classList.add("drag")},350);
+   const block=ev=>{if(active)ev.preventDefault()};
+   const stop=ev=>{
+    clearTimeout(timer);
+    document.removeEventListener("pointerup",stop);document.removeEventListener("pointercancel",stop);document.removeEventListener("touchmove",block);
+    th.classList.remove("drag");
+    if(!active)return;
+    suppressClick=true;setTimeout(()=>{suppressClick=false},80);
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),target=el&&el.closest("#head th");
+    if(target&&target.dataset.c!==c)moveCol(c,colOrder.indexOf(target.dataset.c));
+   };
+   document.addEventListener("pointerup",stop);document.addEventListener("pointercancel",stop);
+   document.addEventListener("touchmove",block,{passive:false});
+  };
+ }
+}
+function order(){return colOrder.filter(c=>visible.has(c))}
+function dispSrc(){const cb=$("outr");return (cb&&cb.checked)?view.filter(r=>OUTSIDE_RANGE.has(r.year+"|"+r.name+"|"+r.pos)):view}
+function render(){
+ const sz=+$("psz").value,vis=order(),src=dispSrc();
+ if(page*sz>=src.length)page=Math.max(0,Math.ceil(src.length/sz)-1);
+ const slice=src.slice(page*sz,page*sz+sz);
+ $("body").innerHTML=slice.map(r=>"<tr data-k=\""+r.year+"|"+esc(r.name)+"|"+r.pos+"\">"+vis.map(c=>cell(c,r)).join("")+"</tr>").join("");
+ applyOutside();
+ const on=$("outr")&&$("outr").checked;
+ $("count").textContent=on?`${src.length.toLocaleString()} player-seasons moved 15+ pts from the starting share (of ${view.length.toLocaleString()} filtered)`:`${view.length.toLocaleString()} of ${rows.length.toLocaleString()} player-seasons`;
+ const pages=Math.max(1,Math.ceil(src.length/sz));$("pginfo").textContent=`Page ${page+1} of ${pages}`;
+ $("prev").disabled=page===0;$("next").disabled=page+1>=pages;
+}
+function applyOutside(){const cb=$("outr"),on=cb&&cb.checked;for(const tr of $("body").children){const k=tr.getAttribute("data-k"),hit=OUTSIDE_RANGE.has(k);tr.style.display=(on&&!hit)?"none":"";tr.style.outline=(on&&hit)?"1px solid #f0b35a":""}}
+function esc(s){return String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+function expCols(){const m=$("expids").value;return cols.filter(c=>{if(!c.endsWith("_id")&&c!=="birthdate")return true;if(m==="none")return false;if(m==="core")return CORE.includes(c);return true})}
+function expRows(){return $("expscope").value==="all"?rows:view}
+function exportFile(kind){
+ const ec=expCols(),rs=expRows(),nm=c=>EXPORT_NAMES[c]||c;let out,mime,ext;
+ if(kind==="json"){out=JSON.stringify(rs.map(r=>Object.fromEntries(ec.map(c=>[nm(c),r[c]]))),null,1);mime="application/json";ext="json"}
+ else{const q=v=>{if(v===null||v===undefined)return"";v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  out=[ec.map(nm).join(",")].concat(rs.map(r=>ec.map(c=>q(r[c])).join(","))).join("\n");mime="text/csv";ext="csv"}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:mime}));a.download=`ktc_values_${new Date().toISOString().slice(0,10)}.${ext}`;a.click();
+}
+function copyTSV(){const vis=expCols();const t=[vis.map(c=>LABEL[c]).join("\t")].concat(expRows().map(r=>vis.map(c=>r[c]??"").join("\t"))).join("\n");navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy table (TSV)",1500)})}
+</script>
+</body>
+</html>
+
