@@ -125,18 +125,20 @@ a{color:var(--acc)}
 
 <h2>What the columns mean</h2>
 <div class="terms">
-<div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, as of Sept 1 each year.</div>
-<div class="term"><b>Actual</b> rows are real KeepTradeCut values (2020 on, where KTC listed the player; 2026 is the pre-season snapshot of Aug 31 / Sept 1). <b>Modeled</b> rows are estimates built from the August redraft ranking at his position.</div>
+<div class="term"><b>Value (KTC)</b>: the player's KeepTradeCut value on a 0 to 9,999 scale, taken at the start of each season.</div>
+<div class="term"><b>Actual</b> rows are real KeepTradeCut values: 2020 to 2025 from KTC's history (the value around Sept 9), and 2026 from the pre-season pull on Aug 31 / Sept 1. A value of 0 means KTC gave that player no value that year.</div>
+<div class="term"><b>Modeled</b> rows are estimates, used for 2014 to 2019 (plus one 2020 row, Kyle Rudolph). Each one comes from where the player ranked at his position in the August dynasty ranking from DLF (Dynasty League Football).</div>
+<div class="term"><b>Two different rankings are used.</b> The <b>dynasty</b> ranking (DLF) is only used for the Modeled KTC values above. The <b>redraft</b> ranking (described below) is only used to set Current Value.</div>
 <div class="term"><b>Current Value</b>: the part of his KTC value that comes from this season. <b>Future Value</b>: the rest (KTC value minus Current Value). <b>Current %</b>: Current Value as a share of KTC value.</div>
 <div class="term"><b>Team</b>: the team he was on going into the season (week 1 roster).</div>
-<div class="term"><b class="dg">&dagger;</b> next to a Current Value means the player could not be fitted into the draft order (an outlier the fix could not place), so he keeps his starting value.</div>
+<div class="term"><b class="dg">&dagger;</b> next to a Current Value means the player could not be fitted into the redraft order (an outlier the fix could not place), so he keeps his starting value.</div>
 </div>
 
 <h2>The big picture</h2>
-<p>Within each position and season, players are lined up by redraft rank (best first). Current Value starts as a share of KTC value, then gets adjusted so the order makes sense.</p>
+<p>Within each position and season, players are lined up by redraft rank (best first). Current Value starts as a share of KTC value, then gets adjusted so the order follows the redraft ranking.</p>
 <div class="flow">
-<div class="fb g"><b>1. Pick a starting share</b>How much of his KTC value is about this season, based on age, position and rank.</div><div class="ar">&darr;</div>
-<div class="fb b"><b>2. Check the order</b>Is anyone worth less than the player ranked right behind him?</div><div class="ar">&darr;</div>
+<div class="fb g"><b>1. Pick a starting share</b>How much of his KTC value is about this season, based on age, position and redraft rank.</div><div class="ar">&darr;</div>
+<div class="fb b"><b>2. Check the order</b>Is anyone worth less than the player ranked right behind him in the redraft ranking?</div><div class="ar">&darr;</div>
 <div class="fb b"><b>3. Fix the order</b>Move values the smallest amount needed. Never above his own KTC value.</div><div class="ar">&darr;</div>
 <div class="fb y"><b>4. Outliers are handled</b></div>
 </div>
@@ -148,17 +150,19 @@ a{color:var(--acc)}
 <div class="fb"><b>Count each year less</b>This year 100%, next year 80%, the year after 64%.</div><div class="ar">&darr;</div>
 <div class="fb g"><b>Share = this year's slice of the total</b>Never below 30% or above 85%.<small>Starting value = share &times; KTC value</small></div>
 </div>
-<p>Redraft rank is the DLF/Sleeper superflex position rank for 2020 on. Before 2020 it is the average of the ranks from FantasyFootballCalculator, MyFantasyLeague and a 2014-2019 ADP sheet. Players with no rank get an estimated one.</p>
+<p><b>Where the redraft rank comes from.</b> It is a redraft ranking, not a dynasty one (DLF is not used here).</p>
+<p><b>2020 to 2026:</b> Sleeper superflex redraft ADP for 63% of players (1,874 of 2,978). Where Sleeper has no number, FantasyPros expert rankings are used (16%, 481 players; for 2020 that list is for 1QB leagues, so those 21 are rougher). The other 21% (623 players) get an estimated rank from their KTC rank at their position and their age.</p>
+<p><b>2014 to 2019:</b> the average of the redraft ranks from FantasyFootballCalculator (1QB PPR, late preseason), MyFantasyLeague (PPR, Aug 15) and a 2014-2019 preseason rankings sheet. Of 1,564 players, 1,224 have all three, 234 have two, and 106 have only FantasyFootballCalculator.</p>
 
 <h2>Fixing the order, in more detail</h2>
 <div class="flow">
-<div class="fb q"><b>Is any player worth less than the one ranked right behind him?</b></div>
+<div class="fb q"><b>Is any player worth less than the one ranked right behind him in the redraft ranking?</b></div>
 <div class="two" style="margin-top:6px">
 <div><div class="lbl">No</div><div class="fb g" style="width:100%">Leave the values as they are.</div></div>
 <div><div class="lbl">Yes</div><div class="fb b" style="width:100%">Move values the smallest amount so the order is right. Nobody goes above his own KTC value.</div></div>
 </div>
 <div class="ar">&darr;</div>
-<div class="fb q"><b>Is a player's KTC value under half of the best KTC value among the next 15 players ranked behind him?</b></div>
+<div class="fb q"><b>Is a player's KTC value under half of the best KTC value among the next 15 players ranked behind him in the redraft ranking?</b></div>
 <div class="two" style="margin-top:6px">
 <div><div class="lbl">No</div><div class="fb g" style="width:100%">He is fixed with everyone else.</div></div>
 <div><div class="lbl">Yes</div><div class="fb y" style="width:100%">Set him aside. Fix everyone else first, then put him back in his ranked spot between his neighbors.</div></div>
@@ -173,7 +177,7 @@ a{color:var(--acc)}
 <div class="fb g"><b>Last step</b>If two players have the same value, the better-ranked one gets one point more. All values are whole numbers.</div>
 </div>
 
-<p style="color:var(--mut);font-size:12px">Values are on KTC's 0 to 9,999 scale. Blank where the model has no inputs (no KTC value).</p>
+<p style="color:var(--mut);font-size:12px">Values are on KTC's 0 to 9,999 scale. Current Value is blank when a player has no KTC value, and for 149 low-value players (KTC 1,369 or less) who have a KTC value but no redraft rank to place them.</p>
 </div>
 <script>
 const LABEL={pa:"Pos / Age",cv:"Current Value",fv:"Future Value",pct:"Current %",year:"Year",name:"Player Name",pos:"Pos",team:"Team",age:"Age",val:"Value",rk:"Rank",prk:"Pos Rank",vt:"Type",sleeper_id:"Sleeper ID",gsis_id:"GSIS ID",pff_id:"PFF ID",mfl_id:"MFL ID",espn_id:"ESPN ID",yahoo_id:"Yahoo ID",sportradar_id:"Sportradar ID",pfr_id:"PFR ID",fantasypros_id:"FantasyPros ID",ktc_id:"KTC ID",nfl_id:"NFL ID",fleaflicker_id:"Fleaflicker ID",cbs_id:"CBS ID",rotowire_id:"Rotowire ID",birthdate:"Birthdate"};
