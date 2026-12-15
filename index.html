@@ -53,9 +53,10 @@ details summary{cursor:pointer;color:var(--mut);font-size:12px}
 .chk label button{padding:0 6px;font-size:12px}
 .chk label{flex-direction:row;align-items:center;gap:4px;color:var(--txt);font-size:12px}
 a{color:var(--acc)}
-.splitbtn{background:transparent;border:none;color:var(--acc);font-size:12px;padding:0 2px;cursor:pointer;line-height:1;vertical-align:baseline}
-.splitbtn:hover{filter:brightness(1.3)}
-th.split,td.split{width:26px;min-width:26px;padding-left:2px;padding-right:2px}
+th.split,td.split{width:24px;min-width:24px;max-width:24px;padding:0;background:transparent;box-shadow:none;border:none;border-left:2px solid #33445a}
+tr:hover td.split{background:transparent}
+.divtab{display:block;width:22px;margin:0;padding:7px 0;background:var(--acc);color:#04111f;border:none;border-radius:0 6px 6px 0;font-size:11px;font-weight:700;line-height:1;cursor:pointer}
+.divtab:hover{filter:brightness(1.15)}
 .sl{position:sticky;z-index:1}
 th.sl{z-index:3}
 .sl0{left:0}
@@ -67,8 +68,8 @@ tr:hover td.rk.sl{background:#5cbdf2}
 @media(max-width:600px){.sl1{left:48px}}
 @media(max-width:600px){
 .split-open .sl1{left:48px}
-.split-open td.nm{min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis}
-.split-open th[data-c="cv"],.split-open th[data-c="fv"],.split-open th[data-c="pct"]{white-space:normal;padding-left:6px;padding-right:6px}
+.split-open td.nm{min-width:0;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.split-open th[data-c="cv"],.split-open th[data-c="fv"],.split-open th[data-c="pct"]{white-space:normal;padding-left:4px;padding-right:4px}
 }
 
 .tabs{display:flex;gap:6px;margin-top:10px}
@@ -246,12 +247,10 @@ function doSort(){
   const r=NUM.has(c)?x-y:String(x).localeCompare(String(y),undefined,{numeric:true});if(r)return r*d}return 0});
 }
 function renderHead(){
- $("head").innerHTML=displayCols().map(c=>{if(c==="split")return `<th data-c="split" class="split"><button type="button" class="splitbtn" title="Hide the current and future value split">\u25C2</button></th>`;const st=c==="rk"?" sl sl0":c==="name"?" sl sl1":"";const s=sort.find(s=>s[0]===c);if(c==="pa"){const part=(k,t)=>{const x=sort.find(x=>x[0]===k);return `<span data-s="${k}" class="${x?"s"+(x[1]<0?" d":""):""}">${t}</span>`};
+ $("head").innerHTML=displayCols().map(c=>{if(c==="split"){const o=splitOpen();return `<th data-c="split" class="split"><button type="button" class="divtab" title="${o?"Hide the current and future value split":"Show the current and future value split"}">${o?"\u25C2":"\u25B8"}</button></th>`}const st=c==="rk"?" sl sl0":c==="name"?" sl sl1":"";const s=sort.find(s=>s[0]===c);if(c==="pa"){const part=(k,t)=>{const x=sort.find(x=>x[0]===k);return `<span data-s="${k}" class="${x?"s"+(x[1]<0?" d":""):""}">${t}</span>`};
    return `<th data-c="pa">${part("prk","Pos")}<b class="dot"></b>${part("age","Age")}</th>`}
-  if(c==="val"){const o=splitOpen();return `<th data-c="val" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]} <button type="button" class="splitbtn" title="${o?"Hide the current and future value split":"Show the current and future value split"}">${o?"\u25C2":"\u25B8"}</button></th>`}
-  if(c==="cv")return `<th data-c="cv" class="${s?"s"+(s[1]<0?" d":""):""}">${LABEL[c]} <button type="button" class="splitbtn" title="Hide the current and future value split">\u25C2</button></th>`;
   return `<th data-c="${c}" class="${s?"s"+(s[1]<0?" d":""):""}${st}">${LABEL[c]}</th>`}).join("");
- for(const b of $("head").querySelectorAll(".splitbtn"))b.onclick=e=>{e.stopPropagation();toggleSplit()};
+ const tab=$("head").querySelector(".divtab");if(tab)tab.onclick=e=>{e.stopPropagation();toggleSplit()};
  for(const th of $("head").children){if(th.dataset.c==="split")continue;th.onclick=e=>{if(suppressClick)return;
   // In the combined Pos / Age header, tapping "Pos" sorts by pos rank and tapping "Age" sorts by age
   const part=e.target.closest("[data-s]"),c=part?part.dataset.s:(th.dataset.c==="pa"?"prk":th.dataset.c),i=sort.findIndex(s=>s[0]===c);
@@ -329,9 +328,15 @@ function toggleSplit(){const o=splitOpen();for(const c of SPLIT)o?visible.delete
 }
 // Visible columns, plus the slim close-arrow column right after the split when it is open
 function displayCols(){
- const vis=order();
- if(splitOpen()){let last=-1;vis.forEach((c,i)=>{if(SPLIT.includes(c))last=i});vis.splice(last+1,0,"split")}
- return vis;
+ const vis=order(),first=Math.min(...SPLIT.map(c=>colOrder.indexOf(c)));
+ if(!splitOpen()){
+  // The divider sits where the split opens. On a narrow screen that spot is offscreen, so keep it right of Value instead.
+  let at;
+  if(window.matchMedia&&window.matchMedia("(max-width:600px)").matches){const vi=vis.indexOf("val");at=vi<0?-1:vi+1}
+  if(at===undefined||at<0){at=vis.findIndex(c=>colOrder.indexOf(c)>first);if(at<0)at=vis.length}
+  vis.splice(at,0,"split");return vis;
+ }
+ let last=-1;vis.forEach((c,i)=>{if(SPLIT.includes(c))last=i});vis.splice(last+1,0,"split");return vis;
 }
 function render(){
  document.querySelector(".wrap").classList.toggle("split-open",splitOpen());
